@@ -41,7 +41,7 @@
   }
 
   // Aktuellen Abschnitt im Menü markieren
-  const navTargets = links ? $$('a[href^="#"]', links).map((a) => [a, $(a.getAttribute('href'))]).filter(([, el]) => el) : [];
+  const navTargets = links ? $$('a[href^="#"], a[data-spy]', links).map((a) => [a, $(a.dataset.spy || a.getAttribute('href'))]).filter(([, el]) => el) : [];
   if (navTargets.length && 'IntersectionObserver' in window) {
     const spy = new IntersectionObserver((entries) => {
       for (const e of entries) {
@@ -71,69 +71,37 @@
     io.observe(el);
   });
 
-  // ── Mach-1-Geschichte ──
-  const steps = $$('#storySteps button');
-  if (steps.length) {
-    const img = $('#storyImg'), name = $('#storyName'), text = $('#storyText'), count = $('#storyStep');
-    let current = 0, timer = null;
-    const show = (i) => {
-      current = i;
-      const b = steps[i];
-      steps.forEach((s) => s.classList.toggle('is-on', s === b));
-      img.classList.add('is-swapping');
-      const next = new Image();
-      next.onload = next.onerror = () => {
-        img.src = next.src; img.alt = `Mustang Mach 1 — ${b.dataset.name}`;
-        name.textContent = b.dataset.name; text.textContent = b.dataset.text;
-        count.textContent = `0${i + 1} / 0${steps.length}`;
-        img.classList.remove('is-swapping');
-      };
-      next.src = `img/p${b.dataset.img}-${window.innerWidth <= 720 ? 's' : 'l'}.webp`;
-      const bar = b.closest('ol'); // nur die Leiste seitlich bewegen, nie die ganze Seite
-      if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: b.parentElement.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
-    };
-    const stop = () => { clearInterval(timer); timer = null; };
-    steps.forEach((b, i) => b.addEventListener('click', () => { stop(); show(i); }));
-    const stage = $('.story-stage');
-    if (io && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      new IntersectionObserver(([e]) => {
-        if (e.isIntersecting && !timer) timer = setInterval(() => show((current + 1) % steps.length), 4200);
-        else if (!e.isIntersecting) stop();
-      }, { threshold: 0.5 }).observe(stage);
-      stage.addEventListener('pointerenter', stop);
-    }
-  }
-
-  // ── Galerie: Filter und Lightbox ──
-  const gallery = $('#gallery');
-  if (gallery) {
-    const shots = $$('.shot', gallery);
-    const visible = () => shots.filter((s) => !s.hidden);
-    const apply = (filter) => shots.forEach((s) => {
-      s.hidden = filter === 'all' ? s.hasAttribute('data-more') : s.dataset.cat !== filter;
-    });
+  // ── Projektliste: nach Marke filtern ──
+  const pgrid = $('#pgrid');
+  if (pgrid) {
+    const cards = $$('.pcard', pgrid);
     $$('.chip').forEach((c) => c.addEventListener('click', () => {
       $$('.chip').forEach((x) => x.classList.toggle('is-on', x === c));
-      apply(c.dataset.filter);
+      cards.forEach((k) => { k.hidden = c.dataset.filter !== 'all' && k.dataset.make !== c.dataset.filter; });
     }));
+  }
 
-    const lb = $('#lightbox'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
-    let list = [], at = 0;
+  // ── Großansicht: alle Fotos der Seite, in Reihenfolge ──
+  const lb = $('#lightbox');
+  const shots = $$('.shot');
+  if (lb && shots.length) {
+    const lbImg = $('#lbImg'), lbCap = $('#lbCap');
+    let at = 0;
     const open = (i) => {
-      at = (i + list.length) % list.length;
-      const cap = $('span', list[at]).textContent;
-      lbImg.src = list[at].dataset.full; lbImg.alt = cap; lbCap.textContent = `${cap} · ${at + 1} / ${list.length}`;
+      at = (i + shots.length) % shots.length;
+      const s = shots[at];
+      lbImg.src = s.dataset.full; lbImg.alt = $('img', s).alt;
+      lbCap.textContent = `${s.dataset.cap || ''} · ${at + 1} / ${shots.length}`;
       if (!lb.open) lb.showModal();
+      // Nachbarbild vorladen, damit das Blättern nicht stockt
+      const next = shots[(at + 1) % shots.length]; if (next) { const im = new Image(); im.src = next.dataset.full; }
     };
-    gallery.addEventListener('click', (e) => {
-      const b = e.target.closest('.shot'); if (!b) return;
-      list = visible(); open(list.indexOf(b));
-    });
+    document.addEventListener('click', (e) => { const b = e.target.closest('.shot'); if (b) open(shots.indexOf(b)); });
     $('#lbClose').addEventListener('click', () => lb.close());
     $('#lbPrev').addEventListener('click', () => open(at - 1));
     $('#lbNext').addEventListener('click', () => open(at + 1));
     lb.addEventListener('click', (e) => e.target === lb && lb.close());
-    // Wischen auf Touch-Geräten
+    lb.addEventListener('close', () => shots[at] && shots[at].focus({ preventScroll: true }));
     let x0 = null;
     lb.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
     lb.addEventListener('touchend', (e) => {

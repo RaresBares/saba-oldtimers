@@ -4,7 +4,7 @@
 Aufruf:  python3 tools/build.py
 Texte stehen unten in T (ro/en). Nach Änderungen neu ausführen und die erzeugten HTML-Dateien committen.
 """
-import hashlib, html, os, re
+import hashlib, html, json, os, re
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 BASE = 'https://raresbares.github.io/saba-oldtimers/'  # bei eigener Domain hier anpassen
@@ -186,57 +186,77 @@ T = {
  ),
 }
 
-# Galerie: (Bild, Kategorie, RO, EN, Form)
-SHOTS = [
- ('148', 'aramiu', 'Mustang Coupé arămiu — față, capotă ridicată', 'Copper Mustang Coupé — front, bonnet up', 'wide'),
- ('032', 'negru', 'Mustang Coupé negru — în atelier', 'Black Mustang Coupé — in the workshop', ''),
- ('058', 'aramiu', 'Bord și volan refăcute', 'Dashboard and steering wheel, rebuilt', 'tall'),
- ('021', 'mach1', 'Mach 1 — culoarea finală, în cabină', 'Mach 1 — final colour, in the booth', ''),
- ('137', 'aramiu', 'Mustang Coupé arămiu — profil', 'Copper Mustang Coupé — profile', ''),
- ('040', 'negru', 'Mustang Coupé negru — trei sferturi spate', 'Black Mustang Coupé — rear three-quarter', 'wide'),
- ('139', 'aramiu', 'Motor V8 recondiționat', 'Rebuilt V8 engine', ''),
- ('166', 'f100', 'Ford pick-up — la sosirea în atelier', 'Ford pick-up — on arrival', 'tall'),
- ('132', 'mach1', 'Mach 1 — înainte de restaurare', 'Mach 1 — before restoration', ''),
- ('144', 'aramiu', 'Interior în două tonuri', 'Two-tone interior', ''),
- ('111', 'mach1', 'Mach 1 — caroserie sablată', 'Mach 1 — blasted shell', ''),
- ('038', 'negru', 'Interior negru cu paspoal roșu', 'Black interior with red piping', ''),
- ('020', 'mach1', 'Mach 1 — compartiment motor vopsit', 'Mach 1 — painted engine bay', 'wide'),
- ('174', 'detalii', 'Tapițerie embosată', 'Embossed upholstery', ''),
- ('164', 'f100', 'Ford pick-up — patina anilor', 'Ford pick-up — the patina of years', ''),
- ('109', 'mach1', 'Mach 1 — caroserie în lucru', 'Mach 1 — bodywork in progress', ''),
- ('145', 'aramiu', 'Mustang Coupé arămiu — spate', 'Copper Mustang Coupé — rear', ''),
- ('041', 'negru', 'Mustang Coupé negru — spate', 'Black Mustang Coupé — rear', ''),
- ('031', 'negru', 'Compartiment motor', 'Engine bay', ''),
- ('000', 'detalii', 'Podea și evacuare refăcute', 'Floor and exhaust, rebuilt', ''),
- ('096', 'mach1', 'Mach 1 — în grund', 'Mach 1 — in primer', ''),
- ('008', 'mach1', 'Mach 1 — în cabina de vopsit', 'Mach 1 — in the paint booth', ''),
- ('010', 'mach1', 'Elemente vopsite separat', 'Panels painted separately', ''),
- ('135', 'mach1', 'Mach 1 — la sosire', 'Mach 1 — on arrival', ''),
- ('138', 'aramiu', 'Mustang Coupé arămiu', 'Copper Mustang Coupé', ''),
- ('146', 'aramiu', 'Mustang Coupé arămiu — trei sferturi față', 'Copper Mustang Coupé — front three-quarter', ''),
- ('142', 'aramiu', 'Mustang Coupé arămiu — spate', 'Copper Mustang Coupé — rear view', ''),
- ('055', 'aramiu', 'Banchetă spate retapițată', 'Reupholstered rear bench', 'tall'),
- ('036', 'negru', 'Mustang Coupé negru — profil', 'Black Mustang Coupé — profile', ''),
- ('035', 'negru', 'Jante și anvelope de epocă', 'Period wheels and tyres', ''),
- ('044', 'negru', 'Mustang Coupé negru — față', 'Black Mustang Coupé — front', ''),
- ('165', 'f100', 'Ford pick-up — cabină', 'Ford pick-up — cab', ''),
- ('160', 'f100', 'Ford pick-up — detaliu', 'Ford pick-up — detail', ''),
- ('157', 'f100', 'Ford pick-up — șasiu', 'Ford pick-up — chassis', ''),
- ('003', 'detalii', 'Punte spate și evacuare', 'Rear axle and exhaust', ''),
- ('172', 'detalii', 'Scaune retapițate', 'Reupholstered seats', ''),
- ('178', 'detalii', 'Bloc motor V8', 'V8 engine block', 'tall'),
- ('078', 'detalii', 'Panouri noi de caroserie', 'New body panels', ''),
- ('026', 'detalii', 'Tester de epocă pentru aprindere', 'Period ignition tester', 'tall'),
-]
+# ───────────────────────── Texte suplimentare (servicii, proiecte) ─────────────────────────
+EXTRA = {
+ 'ro': dict(
+  n_proc='Cum lucrăm',
+  sv_eyebrow='Servicii', sv_h='Tot ce ține de o restaurare, <em>de la prima piuliță la ultima cusătură.</em>',
+  sv_lead='Facem restaurări complete și lucrări parțiale. Caroseria, vopseaua, mecanica, partea de rulare și interiorul se lucrează în același atelier, în aceeași ordine în care le vedeți mai jos.',
+  svc=[
+   ('plan', 'Evaluare și demontare', ['Evaluarea mașinii și a istoricului ei', 'Plan de restaurare pe etape, cu deviz', 'Demontare completă', 'Etichetarea și inventarierea pieselor', 'Fotografii din fiecare etapă']),
+   ('body', 'Caroserie', ['Sablare, decapare și curățare cu laser, până la metal curat', 'Tinichigerie: podele, praguri, aripi, lonjeroane', 'Panouri înlocuite sau confecționate', 'Sudură și refacerea structurii', 'Alinierea ușilor, a capotelor și a rosturilor', 'Protecție anticorozivă: grund epoxidic, cavități, șasiu']),
+   ('paint', 'Vopsitorie', ['Pregătire, chit și șlefuire', 'Grund, strat de bază și lac, în cabină proprie', 'Culoarea originală sau una la alegere', 'Elemente și compartiment motor vopsite separat', 'Polish și finisaj final']),
+   ('engine', 'Motor și transmisie', ['Recondiționarea completă a motorului', 'Carburație, aprindere, răcire și ungere', 'Cutii manuale și automate, ambreiaj, cardan, diferențial', 'Alimentare, rezervor și evacuare', 'Diagnoză și reglaje pe tester de epocă']),
+   ('chassis', 'Partea de rulare', ['Suspensie față și spate', 'Direcție', 'Frâne: etriere, tamburi, conducte, servo', 'Punți, rulmenți și articulații', 'Șasiu: sablare, vopsire, protecție', 'Jante și anvelope']),
+   ('electric', 'Instalație electrică', ['Cablaj refăcut sau înlocuit', 'Iluminat și semnalizare', 'Instrumente de bord și ceasuri', 'Demaror, alternator sau dinam', 'Aprindere și reglaje']),
+   ('interior', 'Interior, piele și tapițerie', ['Tapițerie în piele sau material, după modelul original', 'Scaune, banchete și fețe de uși', 'Plafon, mochete și portbagaj', 'Izolare fonică și termică a caroseriei', 'Bord, volan și ornamente', 'Capote și prelate pentru decapotabile']),
+   ('finish', 'Finisaje, piese și predare', ['Crom, finisaje cromate, ornamente și embleme', 'Geamuri, chedere și garnituri', 'Procurare de piese originale și de schimb', 'Piese proiectate 3D și confecționate când nu se mai găsesc', 'Asamblare finală, probe de drum și predare']),
+  ],
+  pj_eyebrow='Proiecte', pj_h='Fiecare mașină, <em>cu povestea ei.</em>',
+  pj_lead='Mașinile care au trecut prin atelier, cu fotografii din fiecare etapă, în ordinea în care au avansat lucrările.',
+  pj_all_title='Proiecte', pj_all_h='Toate <em>proiectele</em>',
+  pj_more='Vezi toate proiectele', pj_view='Vezi proiectul', pj_filter='Filtrează după marcă', pj_any='Toate',
+  pj_photos=('fotografie', 'fotografii'), pj_updates=('etapă', 'etape'), pj_period='Perioadă', pj_nphotos='Fotografii', pj_nupdates='Etape documentate',
+  pj_timeline='Cum a avansat', pj_back='Toate proiectele', pj_prev='Proiectul anterior', pj_next='Proiectul următor',
+  pj_cta_h='Aveți o mașină <em>care așteaptă?</em>', pj_cta_t='Povestiți-ne despre ea și vă spunem ce se poate face.',
+  pj_title_suffix='restaurare', pj_alt='fotografie din atelier', pj_source='Fotografii și texte publicate de atelier pe măsură ce lucrările au avansat.',
+  months=['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'],
+  proj_page='proiect-', proj_index='proiecte.html',
+  ft_copy='Toate fotografiile sunt din atelierul nostru.',
+  p3t='Publicăm fotografii din atelier pe măsură ce lucrările avansează. Le găsiți aici, grupate pe proiecte, de la caroseria sablată până la ultima cusătură.',
+ ),
+ 'en': dict(
+  n_proc='How we work',
+  sv_eyebrow='Services', sv_h='Everything a restoration involves, <em>from the first bolt to the last stitch.</em>',
+  sv_lead='We take on full restorations and partial work. Bodywork, paint, mechanics, running gear and interior are all done in the same workshop, in the order you see below.',
+  svc=[
+   ('plan', 'Assessment and strip-down', ['Assessment of the car and its history', 'A staged restoration plan with an estimate', 'Complete strip-down', 'Labelling and inventory of every part', 'Photos of each stage']),
+   ('body', 'Bodywork', ['Media blasting, stripping and laser cleaning, down to bare metal', 'Metalwork: floors, sills, wings, chassis rails', 'Panels replaced or fabricated', 'Welding and structural repair', 'Alignment of doors, bonnets and panel gaps', 'Corrosion protection: epoxy primer, cavities, chassis']),
+   ('paint', 'Paint', ['Preparation, filler and sanding', 'Primer, base coat and clear coat in our own booth', 'The original colour or one of your choice', 'Panels and engine bay painted separately', 'Polishing and final finish']),
+   ('engine', 'Engine and drivetrain', ['Complete engine rebuild', 'Carburation, ignition, cooling and lubrication', 'Manual and automatic gearboxes, clutch, propshaft, differential', 'Fuel system, tank and exhaust', 'Diagnostics and tuning on a period tester']),
+   ('chassis', 'Running gear', ['Front and rear suspension', 'Steering', 'Brakes: calipers, drums, lines, servo', 'Axles, bearings and joints', 'Chassis: blasting, paint, protection', 'Wheels and tyres']),
+   ('electric', 'Electrical system', ['Wiring loom repaired or replaced', 'Lighting and indicators', 'Dashboard instruments and gauges', 'Starter, alternator or dynamo', 'Ignition and tuning']),
+   ('interior', 'Interior, leather and upholstery', ['Upholstery in leather or fabric, to the original pattern', 'Seats, benches and door cards', 'Headliner, carpets and boot', 'Sound and heat insulation of the body', 'Dashboard, steering wheel and trim', 'Hoods and tonneau covers for convertibles']),
+   ('finish', 'Finishing, parts and handover', ['Chrome, chrome finishes, trim and badges', 'Glass, seals and rubbers', 'Sourcing original and replacement parts', '3D-designed and fabricated parts when none can be found', 'Final assembly, road testing and handover']),
+  ],
+  pj_eyebrow='Projects', pj_h='Every car, <em>with its own story.</em>',
+  pj_lead='The cars that have been through the workshop, with photos of each stage, in the order the work progressed.',
+  pj_all_title='Projects', pj_all_h='All <em>projects</em>',
+  pj_more='See all projects', pj_view='View project', pj_filter='Filter by make', pj_any='All',
+  pj_photos=('photo', 'photos'), pj_updates=('stage', 'stages'), pj_period='Period', pj_nphotos='Photos', pj_nupdates='Documented stages',
+  pj_timeline='How it progressed', pj_back='All projects', pj_prev='Previous project', pj_next='Next project',
+  pj_cta_h='Do you have a car <em>that is waiting?</em>', pj_cta_t='Tell us about it and we will tell you what can be done.',
+  pj_title_suffix='restoration', pj_alt='workshop photo', pj_source='Photos and notes published by the workshop as the work progressed.',
+  months=['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  proj_page='project-', proj_index='projects.html',
+  ft_copy='All photos are from our own workshop.',
+  p3t='We publish photos from the workshop as the work moves forward. You will find them here, grouped by project, from the blasted shell to the last stitch.',
+ ),
+}
+for _l in EXTRA:
+    T[_l].update(EXTRA[_l])
 
-# Fremdbilder: (Datei, RO-Titel, DE-Titel, RO-Ort, DE-Ort, Autor, Lizenz, Lizenz-URL, Quelle)
-BYSA4, BYSA3 = 'https://creativecommons.org/licenses/by-sa/4.0', 'https://creativecommons.org/licenses/by-sa/3.0'
-C = 'https://commons.wikimedia.org/wiki/File:'
-ROADS = [
- ('loc-peles', 'Castelul Peleș', 'Peleș Castle', 'Sinaia, Prahova', 'Sinaia, Romania', 'Myrabella', 'CC BY-SA 3.0', BYSA3, C + '01_Chateau_Peles.jpg'),
- ('loc-corvin', 'Castelul Corvinilor', 'Corvin Castle', 'Hunedoara', 'Hunedoara, Romania', 'Pudelek', 'CC BY-SA 4.0', BYSA4, C + 'Hunedoara_Castle_(Vajdahunyadi_v%C3%A1r)_by_Pudelek.jpg'),
- ('loc-drum', 'Transfăgărășan', 'Transfăgărășan', 'Munții Făgăraș', 'Făgăraș Mountains', 'rob Stoeltje', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0', C + 'Curing_road_trough_the_valley_(15235142965).jpg'),
-]
+DATA = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'projects.json'), encoding='utf-8'))
+PROJECTS = DATA['projects']
+NCARS = sum(1 for _p in PROJECTS if _p['make'] != 'Atelier')
+PHOTO = {}   # fbid -> (w, h)
+for _p in PROJECTS:
+    for _u in _p['updates']:
+        for _f, _w, _h in _u['photos']:
+            PHOTO[_f] = (_w, _h)
+for _f, _w, _h in DATA.get('extra_photos', []):
+    PHOTO[_f] = (_w, _h)
+
 e = html.escape
 
 
@@ -245,10 +265,54 @@ def ver(rel):
         return f'{rel}?v={hashlib.sha256(f.read()).hexdigest()[:10]}'
 
 
-def head(t, title, desc, page, robots=False, alt=None):
+def L(t):
+    return t['lang']
+
+
+def plural(n, forms):
+    return f'{n} {forms[0] if n == 1 else forms[1]}'
+
+
+def fdate(t, iso, day=True):
+    y, m, d = (int(x) for x in iso.split('-'))
+    return f"{d} {t['months'][m - 1]} {y}" if day else f"{t['months'][m - 1]} {y}"
+
+
+def period(t, p):
+    a, b = p['updates'][0]['date'], p['updates'][-1]['date']
+    fa, fb = fdate(t, a, False), fdate(t, b, False)
+    return fa if fa == fb else f'{fa} – {fb}'
+
+
+def nphotos(p):
+    return sum(len(u['photos']) for u in p['updates'])
+
+
+def nm(t, p, key='name'):
+    return p.get(f'{key}_{L(t)}', p[key])
+
+
+def purl(t, p):
+    return f"{t['proj_page']}{p['slug']}.html"
+
+
+def img(fid, size='s', alt='', cls='', eager=False, sizes=None):
+    w, h = PHOTO.get(fid, (4, 3))
+    sm, lg = f'img/f/{fid}-s.webp', f'img/f/{fid}.webp'
+    attrs = [f'class="{cls}"'] if cls else []
+    attrs.append(f'src="{sm if size == "s" else lg}"')
+    if sizes:
+        attrs.append(f'srcset="{sm} 560w, {lg} 1500w" sizes="{sizes}"')
+    attrs += [f'alt="{e(alt)}"', f'width="{w}"', f'height="{h}"']
+    attrs.append('fetchpriority="high"' if eager else 'loading="lazy" decoding="async"')
+    return '<img ' + ' '.join(attrs) + '>'
+
+
+def head(t, title, desc, page, robots=False, alt=None, og=None):
     alts = ''.join(f'\n<link rel="alternate" hreflang="{l}" href="{BASE}{h}">' for l, h in (alt or {}).items())
-    if page:
+    if page is not None:
         alts += f'\n<link rel="canonical" href="{BASE}{"" if page == "index.html" else page}">'
+    ogimg = f'\n<meta property="og:image" content="{BASE}img/f/{og}.webp">' if og else ''
     return f'''<!DOCTYPE html>
 <html lang="{t['lang']}" class="no-js">
 <head>
@@ -258,6 +322,9 @@ def head(t, title, desc, page, robots=False, alt=None):
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:type" content="website">{ogimg}
 <meta name="theme-color" content="#0f0e0c">{'' if not robots else chr(10) + '<meta name="robots" content="noindex">'}{alts}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -266,12 +333,14 @@ def head(t, title, desc, page, robots=False, alt=None):
 '''
 
 
-def nav(t, solid=False, sub=False, langs=('index.html', 'en.html')):
+def nav(t, solid=False, sub=False, langs=('index.html', 'en.html'), current=''):
     p = t['home'] if sub else ''
     cur = t['lang']
+
     def lang_link(code, href, short, long_):
         on = ' aria-current="true"' if code == cur else ''
         return f'<a href="{href}" lang="{code}" hreflang="{code}"{on} aria-label="{long_}" title="{long_}">{short}</a>'
+    pj_on = ' aria-current="page"' if current == 'projects' else ''
     return f"""<a class="skip" href="#continut">{t['skip']}</a>
 <header class="nav{' is-solid' if solid else ''}" id="nav">
   <a class="brand" href="{t['home']}" aria-label="Saba Oldtimers"><span class="brand-mark">Saba</span><span class="brand-sub">Oldtimers</span></a>
@@ -281,8 +350,8 @@ def nav(t, solid=False, sub=False, langs=('index.html', 'en.html')):
   </div>
   <nav class="nav-links" id="navLinks" aria-label="{t['nav_aria']}">
     <a href="{p}#servicii">{t['n_serv']}</a>
-    <a href="{p}#proiecte">{t['n_work']}</a>
-    <a href="{p}#drumuri">{t['n_roads']}</a>
+    <a href="{t['proj_index']}"{pj_on} data-spy="#proiecte">{t['n_work']}</a>
+    <a href="{p}#proces">{t['n_proc']}</a>
     <a href="{p}#comunitate">{t['n_comm']}</a>
     <a href="{p}#contact">{t['n_contact']}</a>
     <a href="tel:{TEL}" class="nav-phone">{TEL_SHOW}</a>
@@ -291,54 +360,90 @@ def nav(t, solid=False, sub=False, langs=('index.html', 'en.html')):
 """
 
 
-def footer_small(t):
+def footer(t, sub=False):
+    p = t['home'] if sub else ''
     return f'''<footer class="footer">
-  <p class="wrap footer-copy">© <span id="year">2026</span> Saba Oldtimers · SABA OLDTIMERS EXPERT S.R.L. · <a href="{t['home']}">Saba Oldtimers</a> · <a href="{t['privacy']}">{t['ft_privacy']}</a> · <a href="credite.html">{t['ft_credits']}</a> · <a href="tel:{TEL}">+40 771 702 956</a></p>
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="{t['home']}"><span class="brand-mark">Saba</span><span class="brand-sub">Oldtimers</span></a>
+      <p class="footer-tag">{t['ft_tag']}</p>
+    </div>
+    <div>
+      <h4>{t['l_shop']}</h4>
+      <p>Strada Țarancuței nr. 19<br>725200 Fălticeni, {t['county']}</p>
+      <p><a href="tel:{TEL}">+40 771 702 956</a><br><a href="mailto:{MAIL}">{MAIL}</a></p>
+    </div>
+    <div>
+      <h4>{t['ft_site']}</h4>
+      <p><a href="{p}#servicii">{t['n_serv']}</a><br><a href="{t['proj_index']}">{t['n_work']}</a><br><a href="{p}#proces">{t['n_proc']}</a><br><a href="{t['privacy']}">{t['ft_privacy']}</a><br><a href="{FB}" rel="noopener" target="_blank">Facebook</a> · <a href="{IG}" rel="noopener" target="_blank">Instagram</a></p>
+    </div>
+    <div>
+      <h4>{t['ft_firm']}</h4>
+      <p>SABA OLDTIMERS EXPERT S.R.L.<br>CUI 47329728<br>Reg. Com. J2022002521336</p>
+      <p><a href="https://anpc.ro/ce-este-sal/" rel="noopener" target="_blank">{t['ft_anpc']}</a></p>
+    </div>
+  </div>
+  <p class="wrap footer-copy">© <span id="year">2026</span> Saba Oldtimers. {t['ft_copy']}</p>
 </footer>
-<script src="{ver("js/site.js")}" defer></script>'''
+
+<a class="call-fab" href="tel:{TEL}">{t['fab']}</a>
+'''
 
 
-def credit(t, c):
-    return (f'<small>{t["r_photo"]}: <a href="{c[8]}" rel="noopener" target="_blank">{e(c[5])}</a>, '
-            f'<a href="{c[7]}" rel="noopener license" target="_blank">{c[6]}</a>, {t["r_crop"]}</small>')
+def lightbox(t):
+    return f'''<dialog class="lightbox" id="lightbox" aria-label="{t['lb_aria']}">
+  <button type="button" class="lb-close" id="lbClose" aria-label="{t['lb_close']}">×</button>
+  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="{t['lb_prev']}">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="{t['lb_next']}">›</button>
+</dialog>
+'''
+
+
+def scripts(*names):
+    return ''.join(f'\n<script src="{ver(n)}" defer></script>' for n in ('js/site.js',) + names)
+
+
+def pcard(t, p):
+    n, u = nphotos(p), len(p['updates'])
+    tag = p.get('tag_' + L(t), '')
+    return f'''
+      <a class="pcard reveal" href="{purl(t, p)}" data-make="{e(p['make'])}">
+        <span class="pcard-img">{img(p['cover'], 's', f"{nm(t, p)} {p.get('year', '')}".strip())}</span>
+        <span class="pcard-body">
+          <span class="pcard-make">{e(nm(t, p, 'make'))}{' · ' + p['year'] if p.get('year') else ''}</span>
+          <strong>{e(nm(t, p, 'short'))}</strong>
+          {'<span class="pcard-tag">' + e(tag) + '</span>' if tag else ''}
+          <span class="pcard-meta">{plural(n, t['pj_photos'])} · {plural(u, t['pj_updates'])}</span>
+        </span>
+      </a>'''
 
 
 def index(t):
-    L = 1 if t['lang'] == 'ro' else 2
     ld = ('{"@context":"https://schema.org","@type":"AutoRepair","name":"Saba Oldtimers","legalName":"SABA OLDTIMERS EXPERT S.R.L.",'
-          f'"telephone":"{TEL}","email":"{MAIL}","address":{{"@type":"PostalAddress","streetAddress":"Strada Țarancuței nr. 19",'
+          f'"url":"{BASE}","image":"{BASE}img/f/{DATA["hero"]}.webp","telephone":"{TEL}","email":"{MAIL}","address":{{"@type":"PostalAddress","streetAddress":"Strada Țarancuței nr. 19",'
           '"addressLocality":"Fălticeni","addressRegion":"Suceava","postalCode":"725200","addressCountry":"RO"},'
           f'"knowsLanguage":["ro","en","de"],"sameAs":["{FB}","{IG}"]}}')
     mq = ''.join(f'<span>{m}</span><i>✦</i>' for m in t['marquee'])
-    serv = ''.join(f'''
-      <article class="serv reveal">
-        <img src="img/p{i}-s.webp" alt="{e(a)}" width="720" height="540" loading="lazy">
-        <div><h3>{h}</h3><p>{p}</p></div>
-      </article>''' for i, a, h, p in t['services'])
-    s0 = t['story'][0]
-    story = ''.join(f'<li><button type="button"{" class=\"is-on\"" if n == 0 else ""} data-img="{i}" data-name="{e(nm)}" data-text="{e(tx)}">{lb}</button></li>'
-                    for n, (i, lb, nm, tx) in enumerate(t['story']))
-    shots = ''.join(f'<button type="button" class="shot{(" " + s[4]) if s[4] else ""}" data-cat="{s[1]}" data-full="img/p{s[0]}-l.webp"{"" if n < 18 else " data-more hidden"}>'
-                    f'<img src="img/p{s[0]}-s.webp" alt="{e(s[L + 1])}" loading="lazy" decoding="async"><span>{e(s[L + 1])}</span></button>'
-                    for n, s in enumerate(SHOTS))
-    chips = ''.join(f'<button type="button" class="chip{" is-on" if k == "all" else ""}" data-filter="{k}">{t["f_" + k]}</button>'
-                    for k in ('all', 'aramiu', 'negru', 'mach1', 'f100', 'detalii'))
-    roads = ''.join(f'''
-      <figure class="road reveal">
-        <img src="img/{c[0]}-s.webp" srcset="img/{c[0]}-s.webp 900w, img/{c[0]}-l.webp 1600w" sizes="(max-width: 860px) 100vw, 33vw" alt="{e(c[L])}" loading="lazy">
-        <figcaption><strong>{c[L]}</strong><span>{c[L + 2]}</span>{credit(t, c)}</figcaption>
-      </figure>''' for c in ROADS)
+    svc = ''.join(f'''
+      <article class="svc reveal">
+        <span class="svc-img">{img(DATA['svc_img'][key], 's', title)}</span>
+        <div class="svc-body">
+          <span class="num">{n:02d}</span>
+          <h3>{title}</h3>
+          <ul>{''.join(f'<li>{i}</li>' for i in items)}</ul>
+        </div>
+      </article>''' for n, (key, title, items) in enumerate(t['svc'], 1))
+    feat = [p for p in PROJECTS if p.get('featured')] or PROJECTS
+    cards = ''.join(pcard(t, p) for p in feat[:6])
     steps = ''.join(f'<li class="reveal"><span>{n}</span><h3>{h}</h3><p>{p}</p></li>' for n, (h, p) in enumerate(t['steps'], 1))
     posts = ''.join(f'<blockquote class="post reveal"><p>{e(p)}</p><footer>Saba Oldtimers · {d}</footer></blockquote>' for d, p in t['posts'])
     opts = ''.join(f'<option>{o}</option>' for o in t['fm_opts'])
     trust = ''.join(f'<li>{x}</li>' for x in t['trust'])
     alt = {'ro': '', 'en': 'en.html', 'x-default': ''}
-    return head(t, t['title'], t['desc'], t['home'], alt=alt) + f'''<meta property="og:title" content="Saba Oldtimers">
-<meta property="og:description" content="{e(t['desc'])}">
-<meta property="og:type" content="website">
-<meta property="og:image" content="{BASE}img/p032-l.webp">
-<meta property="og:url" content="{BASE}{"" if t["home"] == "index.html" else t["home"]}">
-<link rel="preload" as="image" href="img/p032-l.webp" imagesrcset="img/p032-s.webp 720w, img/p032-l.webp 1600w" imagesizes="100vw" fetchpriority="high">
+    hero = DATA['hero']
+    total = sum(nphotos(p) for p in PROJECTS)
+    return head(t, t['title'], t['desc'], t['home'], alt=alt, og=hero) + f'''<link rel="preload" as="image" href="img/f/{hero}.webp" imagesrcset="img/f/{hero}-s.webp 560w, img/f/{hero}.webp 1500w" imagesizes="100vw" fetchpriority="high">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -346,7 +451,7 @@ def index(t):
 <main id="continut">
 
 <section class="hero">
-  <img class="hero-img" src="img/p032-l.webp" srcset="img/p032-s.webp 720w, img/p032-l.webp 1600w" sizes="100vw" alt="{e(t['hero_alt'])}" width="1600" height="1200" fetchpriority="high">
+  {img(hero, 'l', t['hero_alt'], 'hero-img', eager=True, sizes='100vw')}
   <div class="hero-shade"></div>
   <div class="hero-body wrap">
     <p class="eyebrow">{t['hero_eyebrow']}</p>
@@ -360,7 +465,7 @@ def index(t):
   <ul class="hero-strip wrap" aria-label="{t['strip_aria']}">
     <li><strong>{t['s1']}</strong><span>{t['s1b']}</span></li>
     <li><strong>{t['s2']}</strong><span>{t['s2b']}</span></li>
-    <li><strong>{t['s3']}</strong><span>{t['s3b']}</span></li>
+    <li><strong>{NCARS} {t['n_work'].lower()}</strong><span>{plural(total, t['pj_photos'])}</span></li>
   </ul>
 </section>
 
@@ -383,47 +488,23 @@ def index(t):
     <div class="section-head reveal">
       <p class="eyebrow">{t['sv_eyebrow']}</p>
       <h2 id="servTitle">{t['sv_h']}</h2>
+      <p class="section-lead">{t['sv_lead']}</p>
     </div>
-    <div class="serv-grid">{serv}
+    <div class="svc-grid">{svc}
     </div>
   </div>
 </section>
 
-<section class="story" id="mach1" aria-labelledby="storyTitle">
+<section class="work" id="proiecte" aria-labelledby="workTitle">
   <div class="wrap">
     <div class="section-head reveal">
-      <p class="eyebrow">{t['st_eyebrow']}</p>
-      <h2 id="storyTitle">{t['st_h']}</h2>
-      <p class="section-lead">{t['st_lead']}</p>
+      <p class="eyebrow">{t['pj_eyebrow']}</p>
+      <h2 id="workTitle">{t['pj_h']}</h2>
+      <p class="section-lead">{t['pj_lead']}</p>
     </div>
-    <div class="story-stage reveal">
-      <figure class="story-figure">
-        <img id="storyImg" src="img/p{s0[0]}-s.webp" alt="Mustang Mach 1 — {e(s0[2])}" width="1600" height="1200" loading="lazy">
-        <figcaption><span id="storyStep">01 / 06</span><strong id="storyName">{s0[2]}</strong><span id="storyText">{s0[3]}</span></figcaption>
-      </figure>
-      <ol class="story-steps" id="storySteps">{story}</ol>
+    <div class="pgrid">{cards}
     </div>
-  </div>
-</section>
-
-<section class="work wrap" id="proiecte" aria-labelledby="workTitle">
-  <div class="section-head reveal">
-    <p class="eyebrow">{t['w_eyebrow']}</p>
-    <h2 id="workTitle">{t['w_h']}</h2>
-  </div>
-  <div class="filters reveal" role="group" aria-label="{t['w_filter']}">{chips}</div>
-  <div class="gallery" id="gallery">{shots}</div>
-</section>
-
-<section class="roads" id="drumuri" aria-labelledby="roadsTitle">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <p class="eyebrow">{t['r_eyebrow']}</p>
-      <h2 id="roadsTitle">{t['r_h']}</h2>
-      <p class="section-lead">{t['r_lead']}</p>
-    </div>
-    <div class="roads-grid">{roads}
-    </div>
+    <p class="work-more reveal"><a class="btn btn-ghost" href="{t['proj_index']}">{t['pj_more']} ({len(PROJECTS)})</a></p>
   </div>
 </section>
 
@@ -453,7 +534,27 @@ def index(t):
   </div>
 </section>
 
-<section class="contact" id="contact" aria-labelledby="contactTitle">
+{contact(t)}
+
+<section class="trust wrap" aria-labelledby="trustTitle">
+  <div class="trust-box reveal">
+    <div><p class="eyebrow">{t['t_eyebrow']}</p><h2 id="trustTitle">{t['t_h']}</h2></div>
+    <ul class="trust-list">{trust}</ul>
+    <a class="btn btn-ghost" href="{t['privacy']}">{t['t_btn']}</a>
+  </div>
+</section>
+
+</main>
+
+{footer(t)}{scripts()}
+</body>
+</html>
+'''
+
+
+def contact(t):
+    opts = ''.join(f'<option>{o}</option>' for o in t['fm_opts'])
+    return f'''<section class="contact" id="contact" aria-labelledby="contactTitle">
   <div class="wrap contact-grid">
     <div class="contact-info reveal">
       <p class="eyebrow">{t['ct_eyebrow']}</p>
@@ -483,60 +584,118 @@ def index(t):
       <p class="form-hint">{t['fm_hint']}</p>
     </form>
   </div>
-</section>
+</section>'''
 
-<section class="trust wrap" aria-labelledby="trustTitle">
-  <div class="trust-box reveal">
-    <div><p class="eyebrow">{t['t_eyebrow']}</p><h2 id="trustTitle">{t['t_h']}</h2></div>
-    <ul class="trust-list">{trust}</ul>
-    <a class="btn btn-ghost" href="{t['privacy']}">{t['t_btn']}</a>
+
+def projects_index(t):
+    makes = []
+    for p in PROJECTS:
+        if p['make'] not in makes:
+            makes.append(p['make'])
+    mlabel = {p['make']: nm(t, p, 'make') for p in PROJECTS}
+    chips = f'<button type="button" class="chip is-on" data-filter="all">{t["pj_any"]} ({len(PROJECTS)})</button>' + ''.join(
+        f'<button type="button" class="chip" data-filter="{e(m)}">{e(mlabel[m])} ({sum(1 for p in PROJECTS if p["make"] == m)})</button>' for m in makes)
+    cards = ''.join(pcard(t, p) for p in PROJECTS)
+    langs = (T['ro']['proj_index'], T['en']['proj_index'])
+    alt = {'ro': langs[0], 'en': langs[1]}
+    return head(t, f"{t['pj_all_title']} — Saba Oldtimers", t['pj_lead'], t['proj_index'], alt=alt, og=PROJECTS[0]['cover']) + f'''</head>
+<body>
+{nav(t, solid=True, sub=True, langs=langs, current='projects')}
+<main id="continut" class="page">
+  <div class="wrap">
+    <p class="eyebrow">{t['pj_eyebrow']}</p>
+    <h1>{t['pj_all_h']}</h1>
+    <p class="lead">{t['pj_lead']}</p>
+    <div class="filters" role="group" aria-label="{t['pj_filter']}">{chips}</div>
+    <div class="pgrid" id="pgrid">{cards}
+    </div>
   </div>
-</section>
-
+  {cta(t)}
 </main>
-
-<footer class="footer">
-  <div class="wrap footer-grid">
-    <div>
-      <a class="brand" href="{t['home']}"><span class="brand-mark">Saba</span><span class="brand-sub">Oldtimers</span></a>
-      <p class="footer-tag">{t['ft_tag']}</p>
-    </div>
-    <div>
-      <h4>{t['l_shop']}</h4>
-      <p>Strada Țarancuței nr. 19<br>725200 Fălticeni, {t['county']}</p>
-      <p><a href="tel:{TEL}">+40 771 702 956</a><br><a href="mailto:{MAIL}">{MAIL}</a></p>
-    </div>
-    <div>
-      <h4>{t['ft_site']}</h4>
-      <p><a href="#servicii">{t['n_serv']}</a><br><a href="#proiecte">{t['n_work']}</a><br><a href="{t['privacy']}">{t['ft_privacy']}</a><br><a href="credite.html">{t['ft_credits']}</a><br><a href="{t['other']}">{t['other_name']}</a></p>
-    </div>
-    <div>
-      <h4>{t['ft_firm']}</h4>
-      <p>SABA OLDTIMERS EXPERT S.R.L.<br>CUI 47329728<br>Reg. Com. J2022002521336</p>
-      <p><a href="https://anpc.ro/ce-este-sal/" rel="noopener" target="_blank">{t['ft_anpc']}</a></p>
-    </div>
-  </div>
-  <p class="wrap footer-copy">© <span id="year">2026</span> Saba Oldtimers. {t['ft_copy']}</p>
-</footer>
-
-<a class="call-fab" href="tel:{TEL}">{t['fab']}</a>
-
-<dialog class="lightbox" id="lightbox" aria-label="{t['lb_aria']}">
-  <button type="button" class="lb-close" id="lbClose" aria-label="{t['lb_close']}">×</button>
-  <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="{t['lb_prev']}">‹</button>
-  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
-  <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="{t['lb_next']}">›</button>
-</dialog>
-
-<script src="{ver("js/site.js")}" defer></script>
+{footer(t, sub=True)}{scripts()}
 </body>
 </html>
 '''
 
 
-def sub(t, title, body, extra_js='', langs=('index.html', 'en.html')):
-    return (head(t, f'{title} — Saba Oldtimers', title, '', robots=False) + '</head>\n<body>\n' + nav(t, solid=True, sub=True, langs=langs)
-            + f'<main id="continut" class="page"><div class="wrap">\n{body}\n</div></main>\n' + footer_small(t) + extra_js + '\n</body>\n</html>\n')
+def cta(t):
+    return f'''<section class="wrap pj-cta reveal">
+    <h2>{t['pj_cta_h']}</h2>
+    <p>{t['pj_cta_t']}</p>
+    <div class="hero-cta"><a class="btn btn-primary" href="{t['home']}#contact">{t['cta_quote']}</a><a class="btn btn-ghost" href="tel:{TEL}">{t['cta_call']} · {TEL_SHOW}</a></div>
+  </section>'''
+
+
+def paragraphs(text):
+    return ''.join(f'<p>{e(b.strip()).replace(chr(10), "<br>")}</p>' for b in re.split(r'\n\s*\n', text) if b.strip())
+
+
+def project(t, p, prev, nxt):
+    lang = L(t)
+    full = f"{nm(t, p)}{' ' + p['year'] if p.get('year') else ''}"
+    title = f"{full} — {t['pj_title_suffix']} | Saba Oldtimers"
+    tag = p.get('tag_' + lang, '') or t['pj_lead']
+    n = 0
+    ups = []
+    for u in p['updates']:
+        text = u.get(lang) or ''
+        shots = ''
+        for fid, w, h in u['photos']:
+            n += 1
+            cap = f"{full} · {fdate(t, u['date'])}"
+            shots += (f'<button type="button" class="shot" data-full="img/f/{fid}.webp" data-cap="{e(cap)}">'
+                      f'{img(fid, "s", f"{full} — {t['pj_alt']} {n}")}</button>')
+        ups.append(f'''
+      <li class="update">
+        <div class="update-date"><time datetime="{u['date']}">{fdate(t, u['date'])}</time><span>{plural(len(u['photos']), t['pj_photos'])}</span></div>
+        <div class="update-body">
+          {('<div class="update-text">' + paragraphs(text) + '</div>') if text else ''}
+          <div class="shots">{shots}</div>
+        </div>
+      </li>''')
+    langs = (T['ro']['proj_page'] + p['slug'] + '.html', T['en']['proj_page'] + p['slug'] + '.html')
+    alt = {'ro': langs[0], 'en': langs[1]}
+
+    def side(q, label, cls):
+        if not q:
+            return f'<span class="pj-side {cls}"></span>'
+        return (f'<a class="pj-side {cls}" href="{purl(t, q)}"><span>{label}</span>'
+                f'<strong>{e(nm(t, q))}{" " + q["year"] if q.get("year") else ""}</strong></a>')
+    return head(t, title, tag, purl(t, p), alt=alt, og=p['cover']) + f'''</head>
+<body>
+{nav(t, solid=True, sub=True, langs=langs, current='projects')}
+<main id="continut" class="page project">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="breadcrumb"><a href="{t['proj_index']}">{t['pj_back']}</a><span aria-hidden="true">/</span><span>{e(full)}</span></nav>
+    <p class="eyebrow">{e(nm(t, p, 'make'))}{' · ' + p['year'] if p.get('year') else ''}</p>
+    <h1>{e(nm(t, p))}{' <em>' + p['year'] + '</em>' if p.get('year') else ''}</h1>
+    <p class="lead">{e(tag)}</p>
+    <dl class="facts">
+      <div><dt>{t['pj_period']}</dt><dd>{period(t, p)}</dd></div>
+      <div><dt>{t['pj_nphotos']}</dt><dd>{nphotos(p)}</dd></div>
+      <div><dt>{t['pj_nupdates']}</dt><dd>{len(p['updates'])}</dd></div>
+    </dl>
+  </div>
+  <figure class="pj-cover wrap">{img(p['cover'], 'l', full, eager=True, sizes='(max-width: 1240px) 100vw, 1240px')}</figure>
+  <div class="wrap">
+    <h2 class="pj-h">{t['pj_timeline']}</h2>
+    <p class="pj-source">{t['pj_source']}</p>
+    <ol class="timeline">{''.join(ups)}
+    </ol>
+    <nav class="pj-nav" aria-label="{t['n_work']}">{side(prev, t['pj_prev'], 'is-prev')}<a class="pj-all" href="{t['proj_index']}">{t['pj_back']}</a>{side(nxt, t['pj_next'], 'is-next')}</nav>
+  </div>
+  {cta(t)}
+</main>
+{footer(t, sub=True)}
+{lightbox(t)}{scripts()}
+</body>
+</html>
+'''
+
+
+def sub(t, title, body, extra=(), langs=('index.html', 'en.html')):
+    return (head(t, f'{title} — Saba Oldtimers', title, None) + '</head>\n<body>\n' + nav(t, solid=True, sub=True, langs=langs)
+            + f'<main id="continut" class="page"><div class="wrap">\n{body}\n</div></main>\n' + footer(t, sub=True) + scripts(*extra) + '\n</body>\n</html>\n')
 
 
 def privacy(t):
@@ -549,46 +708,50 @@ def privacy(t):
   <p>{t['pv_checks_lead']}</p>
 </div>
 <ul class="checks" id="checks"><li class="info"><b>…</b><span>…</span></li></ul>'''
-    return sub(t, t['pv_title'], body, '\n<script src="' + ver('js/checks.js') + '" defer></script>', langs=('confidentialitate.html', 'privacy.html'))
-
-
-def credits():
-    ro, de = T['ro'], T['en']
-    rows = ''.join(f'<li class="info"><b><img src="img/{c[0]}-s.webp" alt="" loading="lazy"></b><span><strong>{c[1]} / {c[2]}</strong>'
-                   f'<a href="{c[8]}" rel="noopener" target="_blank">{e(c[5])}, Wikimedia Commons</a> · <a href="{c[7]}" rel="noopener license" target="_blank">{c[6]}</a></span></li>'
-                   for c in ROADS)
-    body = f'''<p class="eyebrow">{ro['cr_title']} · {de['cr_title']}</p>
-<h1>{ro['cr_h']}</h1>
-<p class="lead">{ro['cr_lead']}</p>
-<p class="lead" lang="en">{de['cr_lead']}</p>
-<ul class="checks credits">{rows}</ul>'''
-    return sub(ro, f"{ro['cr_title']} / {de['cr_title']}", body)
+    return sub(t, t['pv_title'], body, ('js/checks.js',), langs=('confidentialitate.html', 'privacy.html'))
 
 
 def notfound():
-    ro, de = T['ro'], T['en']
+    ro, en = T['ro'], T['en']
     body = f'''<p class="eyebrow">404</p>
 <h1>{ro['e404_h']}</h1>
 <p class="lead">{ro['e404_t']}</p>
-<p class="lead" lang="en">{de['e404_h'].replace('<em>', '').replace('</em>', '')} {de['e404_t']}</p>
-<p class="hero-cta"><a class="btn btn-primary" href="index.html">{ro['e404_b']}</a> <a class="btn btn-ghost" href="en.html">{de['e404_b']}</a></p>'''
+<p class="lead" lang="en">{en['e404_h'].replace('<em>', '').replace('</em>', '')} {en['e404_t']}</p>
+<p class="hero-cta"><a class="btn btn-primary" href="index.html">{ro['e404_b']}</a> <a class="btn btn-ghost" href="en.html">{en['e404_b']}</a></p>'''
     return sub(ro, '404', body)
+
+
+WRITTEN = []
 
 
 def write(name, content):
     assert not re.search(r'(href|src)="/[^/]', content), f'absoluter Pfad in {name}'  # GitHub Pages liegt in einem Unterordner
     with open(os.path.join(OUT, name), 'w', encoding='utf-8') as f:
         f.write(content)
-    print('geschrieben:', name, len(content))
+    WRITTEN.append(name)
 
 
 if __name__ == '__main__':
+    pages = ['', 'en.html']
     write('index.html', index(T['ro']))
     write('en.html', index(T['en']))
+    for lang in ('ro', 'en'):
+        t = T[lang]
+        write(t['proj_index'], projects_index(t))
+        pages.append(t['proj_index'])
+        for i, p in enumerate(PROJECTS):
+            write(purl(t, p), project(t, p, PROJECTS[i - 1] if i else None, PROJECTS[i + 1] if i + 1 < len(PROJECTS) else None))
+            pages.append(purl(t, p))
     write('confidentialitate.html', privacy(T['ro']))
     write('privacy.html', privacy(T['en']))
-    write('credite.html', credits())
     write('404.html', notfound())
+    pages += ['confidentialitate.html', 'privacy.html']
     write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
-    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{u}</loc></url>\n' for u in ('', 'en.html', 'confidentialitate.html', 'privacy.html', 'credite.html')) + '</urlset>\n')
+    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{u}</loc></url>\n' for u in pages) + '</urlset>\n')
     write('.nojekyll', '')
+    # veraltete HTML-Seiten entfernen (z. B. umbenannte Projekte)
+    for f in os.listdir(OUT):
+        if f.endswith('.html') and f not in WRITTEN:
+            os.remove(os.path.join(OUT, f))
+            print('entfernt:', f)
+    print(f'{len(WRITTEN)} Dateien geschrieben, {len(PROJECTS)} Projekte, {sum(nphotos(p) for p in PROJECTS)} Fotos')

@@ -1,76 +1,79 @@
-# Saba Oldtimers — statische Website (RO + EN)
+# Saba Oldtimers — site static (RO + EN)
 
-Zusammengeführte Website der Werkstatt Saba Oldtimers (Fălticeni, Rumänien). Rein statisch: kein Server,
-keine Datenbank, keine Abhängigkeiten. Veröffentlichung über GitHub Pages per GitHub Actions.
+Site-ul atelierului Saba Oldtimers (Fălticeni). Complet static: fără server, fără bază de date, fără dependențe.
+Se publică pe GitHub Pages prin GitHub Actions, la fiecare push pe `main`.
 
-## Aufbau
+## Structură
 
-| Pfad | Inhalt |
+| Cale | Conținut |
 |---|---|
-| `public/` | Die fertige Website. Dieser Ordner wird veröffentlicht. |
-| `public/index.html`, `public/en.html` | Startseite rumänisch und englisch |
-| `public/confidentialitate.html`, `public/privacy.html` | Datenschutz und Sicherheitsprüfungen |
-| `public/credite.html` | Bildnachweise |
-| `public/img/` | Werkstattfotos von der Facebook-Seite (`p*.webp`) und drei Fotos von Wikimedia Commons (`loc-*.webp`) |
-| `tools/build.py` | Erzeugt alle HTML-Seiten aus den Texten (rumänisch und englisch) |
-| `.github/workflows/pages.yml` | Veröffentlicht `public/` bei jedem Push auf `main` |
+| `public/` | Site-ul gata generat. Acest director se publică. |
+| `public/index.html`, `public/en.html` | Pagina principală, în română și engleză |
+| `public/proiecte.html`, `public/projects.html` | Lista tuturor proiectelor, cu filtru pe mărci |
+| `public/proiect-*.html`, `public/project-*.html` | Câte o pagină pentru fiecare proiect, cu etapele în ordine cronologică |
+| `public/img/f/` | Fotografiile de pe pagina de Facebook a atelierului, în format WebP (mare și miniatură) |
+| `tools/build.py` | Generează toate paginile HTML din texte și din `tools/data/projects.json` |
+| `tools/data/projects.json` | Proiectele: nume, an, descriere, etape (dată, text RO/EN, fotografii) |
+| `.github/workflows/pages.yml` | Publică `public/` la fiecare push pe `main` |
 
-## Lokal ansehen
+## Vizualizare locală
 
 ```bash
 python3 -m http.server 4180 --directory public
 ```
 
-## Texte ändern
+## Cum se modifică
 
-Alle Texte stehen in `tools/build.py` im Wörterbuch `T` (`ro` und `en`). Danach:
+- **Texte generale și servicii:** în `tools/build.py`, dicționarele `T` și `EXTRA` (`ro` și `en`).
+- **Proiecte:** în `tools/data/projects.json`. Fiecare proiect are `name`, `year`, `make`, `tag_ro`/`tag_en`, `cover`
+  și lista `updates`. O etapă are `date`, textul `ro`, textul `en` și lista `photos` (identificatorul fotografiei, lățime, înălțime).
+  - mutarea unei fotografii la alt proiect: se mută intrarea ei din `photos` într-o etapă a celuilalt proiect;
+  - redenumirea unui proiect: se schimbă `name`, `short`, `year` (adresa paginii vine din `slug`);
+  - proiectele cu `"featured": true` apar pe prima pagină (primele șase).
+
+După orice modificare:
 
 ```bash
 python3 tools/build.py
 ```
 
-Die HTML-Dateien in `public/` nicht von Hand ändern: Der Workflow erzeugt sie bei jedem Push neu.
+Fișierele HTML din `public/` nu se modifică de mână: se regenerează la fiecare rulare și la fiecare publicare.
 
-## Veröffentlichen auf GitHub Pages
+## De unde vin datele
 
-1. Diesen Ordner (`web/`) als eigenes Repository zu GitHub hochladen, Branch `main`.
-2. Im Repository unter Settings → Pages bei „Source“ den Eintrag „GitHub Actions“ wählen.
-3. Jeder Push auf `main` veröffentlicht die Seite. Die Adresse steht danach im Actions-Lauf.
+Fotografiile și textele sunt cele publicate de atelier pe pagina de Facebook (facebook.com/ROSAUTO):
+1.218 fotografii din 125 de postări (iunie 2024 – decembrie 2026, plus zece din 2016). Dintre ele, 1.150 sunt pe site.
 
-Alle Pfade sind relativ, die Seite funktioniert deshalb auch unter `https://<name>.github.io/<repo>/`.
-Für eine eigene Domain: Settings → Pages → Custom domain, und „Enforce HTTPS“ aktivieren.
+Textele în română sunt cele din postări, din care s-au scos emoji-urile, hashtagurile și semnătura.
+Textele în engleză sunt rezumate scurte, scrise la construirea site-ului.
 
-## Was eine statische Seite nicht kann
+Nu au fost preluate: fotografii care nu sunt din atelier (un Porsche pe stradă, imagini cu case, afișe),
+fotografii de la întâlniri de mașini, un cadru de bicicletă, listele de prețuri pentru cromare și un
+Mustang decapotabil roșu care nu a putut fi legat de niciun proiect.
 
-- **Keine Benutzerkonten und kein Kundenportal.** Dafür braucht es einen Server. Die Server-Variante mit
-  Konten liegt weiterhin im Nachbarordner `site/`.
-- **Das Formular sendet nichts.** Es öffnet das E-Mail-Programm des Besuchers mit der fertigen Nachricht.
-  Wer kein E-Mail-Programm eingerichtet hat, sieht Telefonnummer und Adresse als Ausweg.
-- **Sicherheits-Header** wie HSTS oder `frame-ancestors` setzt GitHub Pages, nicht die Seite. Die
-  Content-Security-Policy steht als Meta-Tag in jeder Seite.
+## De verificat de către atelier
 
-## Aus der früheren Community-Seite (`~/Desktop/saba-oldtimers`) übernommen
+Gruparea pe proiecte s-a făcut după textul postărilor și după aspectul mașinilor. Unde postarea nu avea text,
+atribuirea este o deducție. În special:
 
-Übernommen: das Laufband und der Facebook-/Community-Abschnitt.
-Nicht übernommen, weil dort als Platzhalter oder erfunden gekennzeichnet: „Seit 1987“, Mitglieder- und
-Fahrzeugzahlen, die Termine 2027, die Beispiel-Beiträge sowie die fremden Oldtimer-Fotos.
-Die deutsche Sprachfassung wurde später auf Wunsch durch eine englische ersetzt.
-Die Zitate im Community-Abschnitt sind echte Beiträge der Facebook-Seite vom Dezember 2026.
+- **Ford Mustang Coupé 1967 (negru):** s-a presupus că mașina albastră dezechipată în noiembrie 2025 este cea
+  devenită neagră în 2026.
+- **Ford Mustang Mach 1 1969:** toate exemplarele sunt pe o singură pagină, fiindcă nu se pot deosebi sigur din fotografii.
+- **Ford Mustang Cabriolet:** postările spun o dată 1968 și o dată 1969; pagina nu afișează un an.
+- **Triumph TR3A:** blocul motor verde (decembrie 2024) și chiulasa (iulie 2024) au fost atribuite acestui proiect.
+- **Mercedes-Benz 190 SL:** fotografiile cu caroseria văzută de dedesubt (iulie 2025) au fost atribuite acestui proiect.
+- **Motor Ford 302 V8:** este pagină separată, fiindcă postările nu spun pentru ce mașină este.
+- **Jaguar E-Type și Morgan:** sunt fotografii de prezentare din septembrie 2025; prețurile din postare nu au fost preluate.
+- **Servicii:** lista a fost scrisă pornind de la ce a spus atelierul și de la ce se vede în postări; trebuie confirmată punct cu punct.
+- Datele firmei din subsol (CUI 47329728, Reg. Com. J2022002521336) provin din registre publice online.
+- Acordul proprietarilor pentru fotografiile mașinilor lor și textul de confidențialitate (de văzut de un jurist).
 
-## Vor der Veröffentlichung prüfen
+## Publicare
 
-- Firmendaten im Fuß (CUI 47329728, Reg. Com. J2022002521336) stammen aus öffentlichen Online-Registern.
-- Leistungstexte sind aus Fotos und Facebook-Beiträgen abgeleitet.
-- Bezeichnungen der Fahrzeuge in der Galerie (außer Mach 1 1969 und den zitierten Beiträgen).
-- Einverständnis der Fahrzeugbesitzer für die Fotos.
-- Datenschutztext juristisch prüfen lassen.
+Fiecare push pe `main` republică site-ul. Adresa: https://raresbares.github.io/saba-oldtimers/
+Pentru un domeniu propriu: Settings → Pages → Custom domain, apoi se schimbă `BASE` în `tools/build.py`.
 
-## Bildnachweise (Wikimedia Commons)
+## Ce nu poate un site static
 
-Die Lizenzen verlangen Namensnennung; die Nachweise unter den Bildern und auf `credite.html` müssen bleiben.
-
-| Datei | Motiv | Autor | Lizenz |
-|---|---|---|---|
-| `img/loc-peles-*.webp` | Schloss Peleș | Myrabella | CC BY-SA 3.0 |
-| `img/loc-corvin-*.webp` | Burg Hunedoara | Pudelek | CC BY-SA 4.0 |
-| `img/loc-drum-*.webp` | Transfăgărășan | rob Stoeltje | CC BY 2.0 |
+- Nu are conturi și portal pentru clienți; pentru acestea e nevoie de un server.
+- Formularul nu trimite nimic: deschide programul de e-mail al vizitatorului, cu mesajul pregătit.
