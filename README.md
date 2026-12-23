@@ -68,6 +68,24 @@ atribuirea este o deducție. În special:
 - Datele firmei din subsol (CUI 47329728, Reg. Com. J2022002521336) provin din registre publice online.
 - Acordul proprietarilor pentru fotografiile mașinilor lor și textul de confidențialitate (de văzut de un jurist).
 
+## Motorul 3D de pe prima pagină
+
+Secțiunea „Un V8, piesă cu piesă” arată un model 3D al unui Ford 351 Windsor V8 din 1969, care se desface și se
+reasamblează pe măsură ce vizitatorul derulează pagina.
+
+| Cale | Conținut |
+|---|---|
+| `public/js/engine.js` | Afișarea 3D (WebGL2, fără biblioteci externe), materialele și legătura cu derularea |
+| `public/models/v8.gz.bin` | Modelul pentru ecrane mari (aprox. 459.000 de triunghiuri, 3,8 MB) |
+| `public/models/v8m.gz.bin` | Modelul mai ușor pentru telefoane (aprox. 215.000 de triunghiuri, 1,9 MB) |
+
+- Modelul provine dintr-un fișier STL cu 588 de corpuri separate (2,9 milioane de triunghiuri), simplificat pentru web.
+  Materialele (vopsea albastră Ford, fontă, aluminiu, oțel, cauciuc etc.) au fost atribuite după denumirile pieselor din proiectul CAD.
+- Modelul se încarcă abia când vizitatorul se apropie de secțiune.
+- Fără WebGL2 sau fără JavaScript, secțiunea arată o fotografie și textele. Cu „mișcare redusă” activată în sistem,
+  modelul apare asamblat, fără animație.
+- Textele din secțiune sunt în `tools/build.py`, la `e3_steps`.
+
 ## Publicare
 
 Fiecare push pe `main` republică site-ul. Adresa: https://raresbares.github.io/saba-oldtimers/

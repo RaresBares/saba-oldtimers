@@ -213,6 +213,13 @@ EXTRA = {
   months=['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'],
   proj_page='proiect-', proj_index='proiecte.html',
   ft_copy='Toate fotografiile sunt din atelierul nostru.',
+  e3_eyebrow='Model 3D · Ford 351 Windsor V8, 1969', e3_loading='Se încarcă modelul 3D…', e3_note='Model 3D ilustrativ · derulați', e3_alt='Motor V8 recondiționat, pe stand',
+  e3_steps=[
+   ('Un V8, <em>piesă cu piesă.</em>', 'Derulați și motorul se desface în fața dumneavoastră. Așa arată un 351 Windsor înainte să ajungă sub capota unui Mustang din 1969.'),
+   ('Îl desfacem <em>până la ultimul șurub.</em>', 'Chiulase, colector de admisie, baie de ulei, distribuție: fiecare ansamblu este scos, curățat și pus deoparte, în ordine.'),
+   ('Sute de piese, <em>niciuna trecută cu vederea.</em>', 'Pistoane, biele, arbore cotit, supape, arcuri. Fiecare piesă este măsurată și verificată înainte de a merge mai departe.'),
+   ('Apoi îl <em>asamblăm la loc.</em>', 'Cu garnituri noi, strâns la cuplurile corecte, reglat și gata de pornire.'),
+  ],
   p3t='Publicăm fotografii din atelier pe măsură ce lucrările avansează. Le găsiți aici, grupate pe proiecte, de la caroseria sablată până la ultima cusătură.',
  ),
  'en': dict(
@@ -240,6 +247,13 @@ EXTRA = {
   months=['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   proj_page='project-', proj_index='projects.html',
   ft_copy='All photos are from our own workshop.',
+  e3_eyebrow='3D model · Ford 351 Windsor V8, 1969', e3_loading='Loading the 3D model…', e3_note='Illustrative 3D model · scroll', e3_alt='Rebuilt V8 engine on a stand',
+  e3_steps=[
+   ('A V8, <em>piece by piece.</em>', 'Scroll and the engine comes apart in front of you. This is a 351 Windsor before it goes under the bonnet of a 1969 Mustang.'),
+   ('We take it apart <em>down to the last bolt.</em>', 'Heads, intake manifold, oil pan, timing gear: every assembly is removed, cleaned and set aside, in order.'),
+   ('Hundreds of parts, <em>none overlooked.</em>', 'Pistons, rods, crankshaft, valves, springs. Each part is measured and checked before it moves on.'),
+   ('Then we <em>put it back together.</em>', 'With new gaskets, torqued to spec, tuned and ready to start.'),
+  ],
   p3t='We publish photos from the workshop as the work moves forward. You will find them here, grouped by project, from the blasted shell to the last stitch.',
  ),
 }
@@ -495,6 +509,8 @@ def index(t):
   </div>
 </section>
 
+{engine(t)}
+
 <section class="work" id="proiecte" aria-labelledby="workTitle">
   <div class="wrap">
     <div class="section-head reveal">
@@ -546,10 +562,32 @@ def index(t):
 
 </main>
 
-{footer(t)}{scripts()}
+{footer(t)}{scripts('js/engine.js')}
 </body>
 </html>
 '''
+
+
+def engine(t):
+    eng = next((p for p in PROJECTS if p['slug'] == 'motor-ford-302-v8'), None)
+    fallback = img(eng['cover'], 's', t['e3_alt'], 'engine-fallback') if eng else ''
+    steps = ''
+    for i, (h, p) in enumerate(t['e3_steps']):
+        tag = 'h2 id="engineTitle"' if i == 0 else 'h3'
+        steps += f'<div class="engine-step{" is-on" if i == 0 else ""}"><{tag}>{h}</{tag.split()[0]}><p>{p}</p></div>'
+    return f'''<section class="engine" id="motor" aria-labelledby="engineTitle" data-full="{ver('models/v8.gz.bin')}" data-small="{ver('models/v8m.gz.bin')}">
+  <div class="engine-stage">
+    <canvas class="engine-canvas" aria-hidden="true"></canvas>
+    {fallback}
+    <div class="engine-copy wrap">
+      <p class="eyebrow">{t['e3_eyebrow']}</p>
+      <div class="engine-steps">{steps}</div>
+    </div>
+    <p class="engine-status" role="status">{t['e3_loading']}</p>
+    <p class="engine-note" aria-hidden="true">{t['e3_note']}</p>
+    <div class="engine-progress" aria-hidden="true"><i></i></div>
+  </div>
+</section>'''
 
 
 def contact(t):

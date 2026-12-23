@@ -534,3 +534,50 @@ html.menu-open { overflow: hidden; }
   .pj-cta .btn { width: 100%; }
   .update-date time { font-size: 1.2rem; }
 }
+
+/* ══════════ Motor 3D: explozie la derulare ══════════ */
+.engine { position: relative; height: 430vh; background: var(--bg); border-block: 1px solid var(--line); }
+.engine-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(46% 52% at 67% 52%, rgba(74, 62, 50, .50), rgba(40, 34, 28, .22) 55%, transparent 78%); }
+.engine-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .9s var(--ease); }
+.engine.is-ready .engine-canvas { opacity: 1; }
+.engine-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, rgba(15, 14, 12, .88) 0%, rgba(15, 14, 12, .45) 30%, transparent 55%), radial-gradient(120% 90% at 70% 50%, transparent 55%, rgba(15, 14, 12, .8) 100%); }
+.engine-copy { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+.engine-steps { position: relative; max-width: 470px; min-height: 300px; }
+.engine-step { position: absolute; left: 0; top: 0; opacity: 0; transform: translateY(22px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.engine-step.is-on { opacity: 1; transform: none; }
+.engine-step h2, .engine-step h3 { font: 400 clamp(2rem, 3.7vw, 3.3rem)/1.08 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+.engine-step em { font-style: italic; color: var(--copper-2); }
+.engine-step p { margin-top: 20px; color: var(--ink-2); font-size: 1.06rem; max-width: 42ch; }
+.engine-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; color: var(--ink-3); font-size: .9rem; }
+.engine.is-ready .engine-status { display: none; }
+.engine-note { position: absolute; right: clamp(20px, 4vw, 48px); bottom: 24px; z-index: 3; font: 600 .7rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3); }
+.engine-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); z-index: 3; }
+.engine-progress i { display: block; height: 100%; background: var(--copper); transform-origin: left center; transform: scaleX(0); }
+.engine-fallback { display: none; }
+/* fără WebGL sau fără JavaScript: text simplu și o fotografie */
+:is(.engine.no-3d, .no-js .engine) { height: auto; }
+:is(.engine.no-3d, .no-js .engine) .engine-stage { position: static; height: auto; padding-block: clamp(70px, 10vw, 130px); display: grid; gap: 40px; }
+:is(.engine.no-3d, .no-js .engine) :is(.engine-canvas, .engine-progress, .engine-status, .engine-note) { display: none; }
+:is(.engine.no-3d, .no-js .engine) .engine-stage::after { display: none; }
+:is(.engine.no-3d, .no-js .engine, .engine.is-static) .engine-copy { position: static; }
+:is(.engine.no-3d, .no-js .engine, .engine.is-static) .engine-steps { min-height: 0; max-width: 62ch; display: grid; gap: 34px; }
+:is(.engine.no-3d, .no-js .engine, .engine.is-static) .engine-step { position: static; opacity: 1; transform: none; }
+:is(.engine.no-3d, .no-js .engine) .engine-fallback { display: block; width: min(100% - 48px, var(--wrap)); margin-inline: auto; max-height: 60vh; object-fit: cover; order: -1; }
+/* mișcare redusă: modelul asamblat, fără animație legată de derulare */
+.engine.is-static { height: auto; }
+.engine.is-static .engine-stage { position: static; height: auto; }
+.engine.is-static .engine-canvas { position: relative; height: 68vh; }
+.engine.is-static .engine-stage::after, .engine.is-static .engine-progress, .engine.is-static .engine-note { display: none; }
+.engine.is-static .engine-copy { padding-block: 44px 90px; }
+@media (max-width: 899px) {
+  .engine { height: 400vh; }
+  .engine-stage::after { background: linear-gradient(180deg, transparent 38%, rgba(15, 14, 12, .82) 62%, rgba(15, 14, 12, .96) 100%); }
+  .engine-copy { justify-content: flex-end; padding-bottom: 54px; }
+  .engine-steps { min-height: 236px; max-width: 100%; }
+  .engine-step h2, .engine-step h3 { font-size: clamp(1.7rem, 7vw, 2.3rem); }
+  .engine-step p { margin-top: 12px; font-size: .98rem; }
+  .engine-note { left: 18px; right: auto; bottom: 20px; }
+  :is(.engine.no-3d, .no-js .engine, .engine.is-static) .engine-copy { padding-bottom: 0; }
+}
+@media (max-width: 899px) { .engine-stage { background: radial-gradient(80% 42% at 50% 34%, rgba(74, 62, 50, .50), rgba(40, 34, 28, .22) 55%, transparent 80%); } }
