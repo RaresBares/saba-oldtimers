@@ -4,7 +4,7 @@
 Aufruf:  python3 tools/build.py
 Texte stehen unten in T (ro/en). Nach Änderungen neu ausführen und die erzeugten HTML-Dateien committen.
 """
-import html, os, re
+import hashlib, html, os, re
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 BASE = 'https://raresbares.github.io/saba-oldtimers/'  # bei eigener Domain hier anpassen
@@ -240,6 +240,11 @@ ROADS = [
 e = html.escape
 
 
+def ver(rel):
+    with open(os.path.join(OUT, rel), 'rb') as f:
+        return f'{rel}?v={hashlib.sha256(f.read()).hexdigest()[:10]}'
+
+
 def head(t, title, desc, page, robots=False, alt=None):
     alts = ''.join(f'\n<link rel="alternate" hreflang="{l}" href="{BASE}{h}">' for l, h in (alt or {}).items())
     if page:
@@ -257,7 +262,7 @@ def head(t, title, desc, page, robots=False, alt=None):
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="format-detection" content="telephone=no">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="{ver("css/site.css")}">
 '''
 
 
@@ -266,8 +271,7 @@ def nav(t, solid=False, sub=False, langs=('index.html', 'en.html')):
     cur = t['lang']
     def lang_link(code, href, short, long_):
         on = ' aria-current="true"' if code == cur else ''
-        return (f'<a href="{href}" lang="{code}" hreflang="{code}"{on} title="{long_}">'
-                f'<span class="lang-short" aria-hidden="true">{short}</span><span class="lang-long">{long_}</span></a>')
+        return f'<a href="{href}" lang="{code}" hreflang="{code}"{on} aria-label="{long_}" title="{long_}">{short}</a>'
     return f"""<a class="skip" href="#continut">{t['skip']}</a>
 <header class="nav{' is-solid' if solid else ''}" id="nav">
   <a class="brand" href="{t['home']}" aria-label="Saba Oldtimers"><span class="brand-mark">Saba</span><span class="brand-sub">Oldtimers</span></a>
@@ -291,7 +295,7 @@ def footer_small(t):
     return f'''<footer class="footer">
   <p class="wrap footer-copy">© <span id="year">2026</span> Saba Oldtimers · SABA OLDTIMERS EXPERT S.R.L. · <a href="{t['home']}">Saba Oldtimers</a> · <a href="{t['privacy']}">{t['ft_privacy']}</a> · <a href="credite.html">{t['ft_credits']}</a> · <a href="tel:{TEL}">+40 771 702 956</a></p>
 </footer>
-<script src="js/site.js" defer></script>'''
+<script src="{ver("js/site.js")}" defer></script>'''
 
 
 def credit(t, c):
@@ -524,7 +528,7 @@ def index(t):
   <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="{t['lb_next']}">›</button>
 </dialog>
 
-<script src="js/site.js" defer></script>
+<script src="{ver("js/site.js")}" defer></script>
 </body>
 </html>
 '''
@@ -545,7 +549,7 @@ def privacy(t):
   <p>{t['pv_checks_lead']}</p>
 </div>
 <ul class="checks" id="checks"><li class="info"><b>…</b><span>…</span></li></ul>'''
-    return sub(t, t['pv_title'], body, '\n<script src="js/checks.js" defer></script>', langs=('confidentialitate.html', 'privacy.html'))
+    return sub(t, t['pv_title'], body, '\n<script src="' + ver('js/checks.js') + '" defer></script>', langs=('confidentialitate.html', 'privacy.html'))
 
 
 def credits():

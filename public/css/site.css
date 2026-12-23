@@ -459,3 +459,7 @@ html.menu-open { overflow: hidden; }
 .lang-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lang-short { display: inline; }
 .lang a { min-width: 46px; padding: 0 12px; }
+
+/* Sprachumschalter, endgültige Fassung: nur Kürzel als feste Knöpfe */
+.lang { flex: 0 0 auto; white-space: nowrap; }
+.lang a { flex: 0 0 auto; width: 46px; min-width: 46px; padding: 0; text-align: center; }
