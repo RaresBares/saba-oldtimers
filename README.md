@@ -86,6 +86,27 @@ reasamblează pe măsură ce vizitatorul derulează pagina.
   modelul apare asamblat, fără animație.
 - Textele din secțiune sunt în `tools/build.py`, la `e3_steps`.
 
+## Configuratorul 3D
+
+Pagini: `public/configurator.html` (RO) și `public/configurator-en.html` (EN), generate de `tools/build.py` (funcția `configurator`).
+
+| Cale | Conținut |
+|---|---|
+| `public/cfg/app.js` | Toată logica: montaj, cameră, explozie, raze X, sunet, prezentare |
+| `public/cfg/upgrades.js` | Upgrade-uri, camere, culori și texte |
+| `public/cfg/masina.json`, `model.json` | Modelul 3D (GLB în Base64) și datele celor 1257 de piese |
+| `public/cfg/lib/`, `fonts/` | three.js r180, Lobster și Barlow, cu licențele lor |
+| `public/css/configurator.css` | Aspectul, izolat sub `.cfg` |
+
+Diferențe față de pachetul original:
+- limba vine de la pagină (RO/EN), nu din `localStorage`; textele în germană au rămas în `upgrades.js`, dar nu se folosesc;
+- importurile sunt relative, ca politica CSP să nu aibă nevoie de scripturi inline; doar pe această pagină CSP permite `wasm-unsafe-eval` (decodorul modelului);
+- o animație nouă de cameră, raze, capotă sau vopsea o oprește pe cea veche; Raze X și Capota sunt ignorate cât timp se montează ceva;
+- rotirea din prezentare depinde de timp, nu de frecvența ecranului;
+- pe telefon pagina urcă la mașină când se alege un upgrade, iar derularea verticală peste scenă funcționează.
+
+`window.saba` (acces pentru teste) există doar pe `localhost`.
+
 ## Publicare
 
 Fiecare push pe `main` republică site-ul. Adresa: https://raresbares.github.io/saba-oldtimers/

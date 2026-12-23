@@ -212,6 +212,8 @@ EXTRA = {
   pj_title_suffix='restaurare', pj_alt='fotografie din atelier', pj_source='Fotografii și texte publicate de atelier pe măsură ce lucrările au avansat.',
   months=['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'],
   proj_page='proiect-', proj_index='proiecte.html',
+  cfg_page='configurator.html', n_cfg='Configurator', cfg_title='Configurator 3D', cfg_desc='Alegeți upgrade-uri pentru un oldtimer și vedeți-le montate în 3D: frâne pe disc, servodirecție, jante, evacuare, interior, vopsea.',
+  cfg_h='Oldtimerul tău, piesă cu piesă', cfg_sub='Apasă pe un upgrade și vezi-l montat pe mașină.', cfg_load='Se încarcă mașina', cfg_upg='Upgrade-uri', cfg_paint='Vopsea', cfg_nojs='Configuratorul are nevoie de JavaScript.',
   ft_copy='Toate fotografiile sunt din atelierul nostru.',
   e3_eyebrow='Model 3D · Ford 351 Windsor V8, 1969', e3_loading='Se încarcă modelul 3D…', e3_note='Model 3D ilustrativ · derulați', e3_alt='Motor V8 recondiționat, pe stand',
   e3_steps=[
@@ -246,6 +248,8 @@ EXTRA = {
   pj_title_suffix='restoration', pj_alt='workshop photo', pj_source='Photos and notes published by the workshop as the work progressed.',
   months=['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   proj_page='project-', proj_index='projects.html',
+  cfg_page='configurator-en.html', n_cfg='Configurator', cfg_title='3D configurator', cfg_desc='Pick upgrades for a classic car and watch them go on in 3D: disc brakes, power steering, wheels, exhaust, interior, paint.',
+  cfg_h='Your classic, piece by piece', cfg_sub='Tap an upgrade and watch it go onto the car.', cfg_load='Loading the car', cfg_upg='Upgrades', cfg_paint='Paint', cfg_nojs='The configurator needs JavaScript.',
   ft_copy='All photos are from our own workshop.',
   e3_eyebrow='3D model · Ford 351 Windsor V8, 1969', e3_loading='Loading the 3D model…', e3_note='Illustrative 3D model · scroll', e3_alt='Rebuilt V8 engine on a stand',
   e3_steps=[
@@ -322,7 +326,7 @@ def img(fid, size='s', alt='', cls='', eager=False, sizes=None):
     return '<img ' + ' '.join(attrs) + '>'
 
 
-def head(t, title, desc, page, robots=False, alt=None, og=None):
+def head(t, title, desc, page, robots=False, alt=None, og=None, csp=CSP, css=()):
     alts = ''.join(f'\n<link rel="alternate" hreflang="{l}" href="{BASE}{h}">' for l, h in (alt or {}).items())
     if page is not None:
         alts += f'\n<link rel="canonical" href="{BASE}{"" if page == "index.html" else page}">'
@@ -332,7 +336,7 @@ def head(t, title, desc, page, robots=False, alt=None, og=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="{CSP}">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -343,7 +347,7 @@ def head(t, title, desc, page, robots=False, alt=None, og=None):
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="format-detection" content="telephone=no">
-<link rel="stylesheet" href="{ver("css/site.css")}">
+<link rel="stylesheet" href="{ver("css/site.css")}">{''.join(f'{chr(10)}<link rel="stylesheet" href="{ver(c)}">' for c in css)}
 '''
 
 
@@ -355,6 +359,7 @@ def nav(t, solid=False, sub=False, langs=('index.html', 'en.html'), current=''):
         on = ' aria-current="true"' if code == cur else ''
         return f'<a href="{href}" lang="{code}" hreflang="{code}"{on} aria-label="{long_}" title="{long_}">{short}</a>'
     pj_on = ' aria-current="page"' if current == 'projects' else ''
+    cf_on = ' aria-current="page"' if current == 'cfg' else ''
     return f"""<a class="skip" href="#continut">{t['skip']}</a>
 <header class="nav{' is-solid' if solid else ''}" id="nav">
   <a class="brand" href="{t['home']}" aria-label="Saba Oldtimers"><span class="brand-mark">Saba</span><span class="brand-sub">Oldtimers</span></a>
@@ -365,6 +370,7 @@ def nav(t, solid=False, sub=False, langs=('index.html', 'en.html'), current=''):
   <nav class="nav-links" id="navLinks" aria-label="{t['nav_aria']}">
     <a href="{p}#servicii">{t['n_serv']}</a>
     <a href="{t['proj_index']}"{pj_on} data-spy="#proiecte">{t['n_work']}</a>
+    <a href="{t['cfg_page']}"{cf_on}>{t['n_cfg']}</a>
     <a href="{p}#proces">{t['n_proc']}</a>
     <a href="{p}#comunitate">{t['n_comm']}</a>
     <a href="{p}#contact">{t['n_contact']}</a>
@@ -389,7 +395,7 @@ def footer(t, sub=False):
     </div>
     <div>
       <h4>{t['ft_site']}</h4>
-      <p><a href="{p}#servicii">{t['n_serv']}</a><br><a href="{t['proj_index']}">{t['n_work']}</a><br><a href="{p}#proces">{t['n_proc']}</a><br><a href="{t['privacy']}">{t['ft_privacy']}</a><br><a href="{FB}" rel="noopener" target="_blank">Facebook</a> · <a href="{IG}" rel="noopener" target="_blank">Instagram</a></p>
+      <p><a href="{p}#servicii">{t['n_serv']}</a><br><a href="{t['proj_index']}">{t['n_work']}</a><br><a href="{t['cfg_page']}">{t['n_cfg']}</a><br><a href="{p}#proces">{t['n_proc']}</a><br><a href="{t['privacy']}">{t['ft_privacy']}</a><br><a href="{FB}" rel="noopener" target="_blank">Facebook</a> · <a href="{IG}" rel="noopener" target="_blank">Instagram</a></p>
     </div>
     <div>
       <h4>{t['ft_firm']}</h4>
@@ -736,6 +742,45 @@ def sub(t, title, body, extra=(), langs=('index.html', 'en.html')):
             + f'<main id="continut" class="page"><div class="wrap">\n{body}\n</div></main>\n' + footer(t, sub=True) + scripts(*extra) + '\n</body>\n</html>\n')
 
 
+def configurator(t):
+    langs = (T['ro']['cfg_page'], T['en']['cfg_page'])
+    # Der Mesh-Decoder ist WebAssembly; diese Ausnahme gilt nur auf dieser Seite
+    csp = CSP.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'")
+    return head(t, f"{t['cfg_title']} — Saba Oldtimers", t['cfg_desc'], t['cfg_page'], alt={'ro': langs[0], 'en': langs[1]}, csp=csp, css=('css/configurator.css',)) + f'''</head>
+<body class="cfg-page">
+{nav(t, solid=True, sub=True, langs=langs, current='cfg')}
+<main id="continut">
+<div class="cfg" id="cfg" data-upgrades="{ver('cfg/upgrades.js')}" data-model="{ver('cfg/model.json')}" data-masina="{ver('cfg/masina.json')}">
+  <section id="stage" aria-label="{t['cfg_title']}">
+    <div class="cfg-head"><img src="cfg/logo.svg" alt="Saba Oldtimers" width="190" height="99"><h1 id="t-titlu">{t['cfg_h']}</h1><p id="t-sub">{t['cfg_sub']}</p></div>
+    <div id="load" role="status"><span id="t-incarc">{t['cfg_load']}</span> <span id="pct"></span><i><b id="bar"></b></i><noscript>{t['cfg_nojs']}</noscript></div>
+    <div id="bang"></div>
+    <div id="card" aria-live="polite"><h2 id="c-t"></h2><p id="c-p"></p></div>
+    <div id="tools">
+      <button type="button" id="b-exp" aria-pressed="false"></button>
+      <label id="l-desf" hidden><span id="t-desf"></span><input id="desf" type="range" min="10" max="100" value="60"></label>
+      <button type="button" id="b-raze" aria-pressed="false"></button>
+      <button type="button" id="b-cap" aria-pressed="false"></button>
+      <button type="button" id="b-sun" aria-pressed="true"></button>
+    </div>
+  </section>
+  <aside>
+    <h2><span id="t-upg">{t['cfg_upg']}</span> <span id="cnt"></span></h2>
+    <button type="button" id="prez"></button>
+    <ul id="list"></ul>
+    <div><h2 id="t-culoare">{t['cfg_paint']}</h2><div class="opt" id="paint"></div></div>
+    <div class="row"><button type="button" id="b-tot"></button><button type="button" id="b-reset"></button></div>
+    <p class="nota" id="t-nota"></p>
+  </aside>
+</div>
+</main>
+{footer(t, sub=True)}{scripts()}
+<script type="module" src="{ver('cfg/app.js')}"></script>
+</body>
+</html>
+'''
+
+
 def privacy(t):
     body = f'''<p class="eyebrow">{t['t_eyebrow']}</p>
 <h1>{t['pv_h']}</h1>
@@ -777,6 +822,8 @@ if __name__ == '__main__':
         t = T[lang]
         write(t['proj_index'], projects_index(t))
         pages.append(t['proj_index'])
+        write(t['cfg_page'], configurator(t))
+        pages.append(t['cfg_page'])
         for i, p in enumerate(PROJECTS):
             write(purl(t, p), project(t, p, PROJECTS[i - 1] if i else None, PROJECTS[i + 1] if i + 1 < len(PROJECTS) else None))
             pages.append(purl(t, p))

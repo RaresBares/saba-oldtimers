@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>3D configurator — Saba Oldtimers</title>
+<meta name="description" content="Pick upgrades for a classic car and watch them go on in 3D: disc brakes, power steering, wheels, exhaust, interior, paint.">
+<meta property="og:title" content="3D configurator — Saba Oldtimers">
+<meta property="og:description" content="Pick upgrades for a classic car and watch them go on in 3D: disc brakes, power steering, wheels, exhaust, interior, paint.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0f0e0c">
+<link rel="alternate" hreflang="ro" href="https://raresbares.github.io/saba-oldtimers/configurator.html">
+<link rel="alternate" hreflang="en" href="https://raresbares.github.io/saba-oldtimers/configurator-en.html">
+<link rel="canonical" href="https://raresbares.github.io/saba-oldtimers/configurator-en.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="css/site.css?v=5a8452172d">
+<link rel="stylesheet" href="css/configurator.css?v=a2eac2a2cf">
+</head>
+<body class="cfg-page">
+<a class="skip" href="#continut">Skip to content</a>
+<header class="nav is-solid" id="nav">
+  <a class="brand" href="en.html" aria-label="Saba Oldtimers"><span class="brand-mark">Saba</span><span class="brand-sub">Oldtimers</span></a>
+  <div class="nav-tools">
+    <div class="lang" role="group" aria-label="Limbă / Language"><a href="configurator.html" lang="ro" hreflang="ro" aria-label="Română" title="Română">RO</a><a href="configurator-en.html" lang="en" hreflang="en" aria-current="true" aria-label="English" title="English">EN</a></div>
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menu" data-open="Menu" data-close="Close"><span></span><span></span></button>
+  </div>
+  <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+    <a href="en.html#servicii">Services</a>
+    <a href="projects.html" data-spy="#proiecte">Projects</a>
+    <a href="configurator-en.html" aria-current="page">Configurator</a>
+    <a href="en.html#proces">How we work</a>
+    <a href="en.html#comunitate">Community</a>
+    <a href="en.html#contact">Contact</a>
+    <a href="tel:+40771702956" class="nav-phone">0771 702 956</a>
+  </nav>
+</header>
+
+<main id="continut">
+<div class="cfg" id="cfg" data-upgrades="cfg/upgrades.js?v=a7d298310d" data-model="cfg/model.json?v=73f8d245cd" data-masina="cfg/masina.json?v=a113ce76b9">
+  <section id="stage" aria-label="3D configurator">
+    <div class="cfg-head"><img src="cfg/logo.svg" alt="Saba Oldtimers" width="190" height="99"><h1 id="t-titlu">Your classic, piece by piece</h1><p id="t-sub">Tap an upgrade and watch it go onto the car.</p></div>
+    <div id="load" role="status"><span id="t-incarc">Loading the car</span> <span id="pct"></span><i><b id="bar"></b></i><noscript>The configurator needs JavaScript.</noscript></div>
+    <div id="bang"></div>
+    <div id="card" aria-live="polite"><h2 id="c-t"></h2><p id="c-p"></p></div>
+    <div id="tools">
+      <button type="button" id="b-exp" aria-pressed="false"></button>
+      <label id="l-desf" hidden><span id="t-desf"></span><input id="desf" type="range" min="10" max="100" value="60"></label>
+      <button type="button" id="b-raze" aria-pressed="false"></button>
+      <button type="button" id="b-cap" aria-pressed="false"></button>
+      <button type="button" id="b-sun" aria-pressed="true"></button>
+    </div>
+  </section>
+  <aside>
+    <h2><span id="t-upg">Upgrades</span> <span id="cnt"></span></h2>
+    <button type="button" id="prez"></button>
+    <ul id="list"></ul>
+    <div><h2 id="t-culoare">Paint</h2><div class="opt" id="paint"></div></div>
+    <div class="row"><button type="button" id="b-tot"></button><button type="button" id="b-reset"></button></div>
+    <p class="nota" id="t-nota"></p>
+  </aside>
+</div>
+</main>
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="brand" href="en.html"><span class="brand-mark">Saba</span><span class="brand-sub">Oldtimers</span></a>
+      <p class="footer-tag">Respect for history.</p>
+    </div>
+    <div>
+      <h4>Workshop</h4>
+      <p>Strada Țarancuței nr. 19<br>725200 Fălticeni, Suceava County, Romania</p>
+      <p><a href="tel:+40771702956">+40 771 702 956</a><br><a href="mailto:sabaoldtimers@gmail.com">sabaoldtimers@gmail.com</a></p>
+    </div>
+    <div>
+      <h4>Site</h4>
+      <p><a href="en.html#servicii">Services</a><br><a href="projects.html">Projects</a><br><a href="configurator-en.html">Configurator</a><br><a href="en.html#proces">How we work</a><br><a href="privacy.html">Privacy and security</a><br><a href="https://www.facebook.com/ROSAUTO/" rel="noopener" target="_blank">Facebook</a> · <a href="https://www.instagram.com/saba_oldtimers" rel="noopener" target="_blank">Instagram</a></p>
+    </div>
+    <div>
+      <h4>Company details</h4>
+      <p>SABA OLDTIMERS EXPERT S.R.L.<br>CUI 47329728<br>Reg. Com. J2022002521336</p>
+      <p><a href="https://anpc.ro/ce-este-sal/" rel="noopener" target="_blank">ANPC — alternative dispute resolution (Romania)</a></p>
+    </div>
+  </div>
+  <p class="wrap footer-copy">© <span id="year">2026</span> Saba Oldtimers. All photos are from our own workshop.</p>
+</footer>
+
+<a class="call-fab" href="tel:+40771702956">Call the workshop</a>
+
+<script src="js/site.js?v=7fa2205f94" defer></script>
+<script type="module" src="cfg/app.js?v=b99896cc80"></script>
+</body>
+</html>
