@@ -5,16 +5,60 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   // ── Navigation ──
+  const root = document.documentElement;
   const nav = $('#nav'), toggle = $('#navToggle'), links = $('#navLinks');
+  const mobile = window.matchMedia('(max-width: 860px)');
   const onScroll = () => nav && nav.classList.toggle('is-solid', window.scrollY > 40 || !$('.hero'));
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
-  if (toggle) {
-    const setOpen = (open) => { links.classList.toggle('is-open', open); toggle.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('menu-open', open); };
-    toggle.addEventListener('click', () => setOpen(!links.classList.contains('is-open')));
-    links.addEventListener('click', (e) => e.target.closest('a') && setOpen(false));
-    document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+
+  if (toggle && links) {
+    const isOpen = () => root.classList.contains('menu-open');
+    const setOpen = (open, focus = true) => {
+      if (open === isOpen()) return;
+      root.classList.toggle('menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? toggle.dataset.close : toggle.dataset.open);
+      if (open) links.scrollTop = 0;
+      if (focus) (open ? $('a', links) : toggle).focus({ preventScroll: true });
+    };
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+    // Ein Tipp auf einen Menüpunkt schließt das Menü; der Sprung zum Abschnitt folgt danach
+    links.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false, false); });
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') return setOpen(false);
+      if (e.key !== 'Tab') return;
+      // Tastaturfokus bleibt im geöffneten Menü
+      const items = [...$$('.nav-tools a, .nav-tools button', nav), ...$$('a', links)];
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    // Beim Wechsel auf breite Ansicht oder bei „Zurück“ nie ein offenes Menü stehen lassen
+    mobile.addEventListener('change', () => setOpen(false, false));
+    window.addEventListener('pageshow', () => setOpen(false, false));
   }
+
+  // Aktuellen Abschnitt im Menü markieren
+  const navTargets = links ? $$('a[href^="#"]', links).map((a) => [a, $(a.getAttribute('href'))]).filter(([, el]) => el) : [];
+  if (navTargets.length && 'IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        navTargets.forEach(([a, el]) => (el === e.target ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      }
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navTargets.forEach(([, el]) => spy.observe(el));
+  }
+
+  // Sprachwechsel: an derselben Stelle der Seite bleiben
+  $$('.lang a').forEach((a) => a.addEventListener('click', () => {
+    const mid = window.innerHeight / 2;
+    const here = $$('main section[id]').filter((el) => el.getBoundingClientRect().top <= mid).pop();
+    if (here && window.scrollY > 200) a.href = `${a.getAttribute('href').split('#')[0]}#${here.id}`;
+  }));
+
   const year = $('#year'); if (year) year.textContent = new Date().getFullYear();
 
   // ── Einblenden beim Scrollen ──

@@ -1,16 +1,16 @@
 'use strict';
 // Echte Prüfungen, die im Browser des Besuchers gegen diese Seite laufen.
 (() => {
-  const de = document.documentElement.lang === 'de';
-  const L = de
-    ? { pass: 'Bestanden', fail: 'Nicht bestanden', info: 'Info',
-        https: ['Verschlüsselte Verbindung (HTTPS)', 'Die Seite wird über HTTPS ausgeliefert.', 'Lokale Vorschau ohne HTTPS. Auf der öffentlichen Adresse ist HTTPS Pflicht.'],
-        csp: ['Strenge Content-Security-Policy', 'Keine Inline-Skripte, keine fremden Quellen.', 'Die Richtlinie fehlt.'],
-        third: ['Keine Ressourcen von Dritten', 'Alle Dateien dieser Seite kommen von dieser Website.', 'fremde Ressourcen geladen.'],
-        cookie: ['Keine Cookies', 'Diese Website hat kein Cookie gesetzt.', 'Cookie(s) gefunden.'],
-        store: ['Kein lokaler Speicher', 'Die Website legt nichts im Browser ab.', 'Einträge im lokalen Speicher gefunden.'],
-        form: ['Formular sendet nichts an die Website', 'Die Richtlinie verbietet das Absenden von Formularen an einen Server.', 'Formularversand ist nicht gesperrt.'],
-        note: 'Das sind automatische Prüfungen. Sie ersetzen keinen Penetrationstest und bedeuten nicht „100 % sicher“.' }
+  const en = document.documentElement.lang === 'en';
+  const L = en
+    ? { pass: 'Passed', fail: 'Failed', info: 'Info',
+        https: ['Encrypted connection (HTTPS)', 'The page is served over HTTPS.', 'Local preview without HTTPS. On the public address, HTTPS is mandatory.'],
+        csp: ['Strict Content Security Policy', 'No inline scripts and no external sources.', 'The policy is missing.'],
+        third: ['No third-party resources', 'Every file on this page comes from this website.', 'external resources loaded.'],
+        cookie: ['No cookies', 'This website has set no cookie.', 'cookie(s) found.'],
+        store: ['No local storage', 'The website stores nothing in your browser.', 'entries found in local storage.'],
+        form: ['The form sends nothing to the website', 'The policy forbids submitting forms to a server.', 'Form submission is not blocked.'],
+        note: 'These are automated checks. They do not replace a penetration test and do not mean “100% secure”.' }
     : { pass: 'Trecut', fail: 'Picat', info: 'Info',
         https: ['Conexiune criptată (HTTPS)', 'Pagina este servită prin HTTPS.', 'Previzualizare locală, fără HTTPS. Pe adresa publică, HTTPS este obligatoriu.'],
         csp: ['Politică de conținut (CSP) strictă', 'Fără scripturi inline și fără surse externe.', 'Politica lipsește.'],

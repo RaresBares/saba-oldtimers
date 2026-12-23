@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://raresbares.github.io/saba-oldtimers/sitemap.xml

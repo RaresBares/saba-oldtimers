@@ -1,4 +1,4 @@
-# Saba Oldtimers — statische Website (RO + DE)
+# Saba Oldtimers — statische Website (RO + EN)
 
 Zusammengeführte Website der Werkstatt Saba Oldtimers (Fălticeni, Rumänien). Rein statisch: kein Server,
 keine Datenbank, keine Abhängigkeiten. Veröffentlichung über GitHub Pages per GitHub Actions.
@@ -8,11 +8,11 @@ keine Datenbank, keine Abhängigkeiten. Veröffentlichung über GitHub Pages per
 | Pfad | Inhalt |
 |---|---|
 | `public/` | Die fertige Website. Dieser Ordner wird veröffentlicht. |
-| `public/index.html`, `public/de.html` | Startseite rumänisch und deutsch |
-| `public/confidentialitate.html`, `public/datenschutz.html` | Datenschutz und Sicherheitsprüfungen |
+| `public/index.html`, `public/en.html` | Startseite rumänisch und englisch |
+| `public/confidentialitate.html`, `public/privacy.html` | Datenschutz und Sicherheitsprüfungen |
 | `public/credite.html` | Bildnachweise |
 | `public/img/` | Werkstattfotos von der Facebook-Seite (`p*.webp`) und drei Fotos von Wikimedia Commons (`loc-*.webp`) |
-| `tools/build.py` | Erzeugt alle HTML-Seiten aus den Texten (rumänisch und deutsch) |
+| `tools/build.py` | Erzeugt alle HTML-Seiten aus den Texten (rumänisch und englisch) |
 | `.github/workflows/pages.yml` | Veröffentlicht `public/` bei jedem Push auf `main` |
 
 ## Lokal ansehen
@@ -23,7 +23,7 @@ python3 -m http.server 4180 --directory public
 
 ## Texte ändern
 
-Alle Texte stehen in `tools/build.py` im Wörterbuch `T` (`ro` und `de`). Danach:
+Alle Texte stehen in `tools/build.py` im Wörterbuch `T` (`ro` und `en`). Danach:
 
 ```bash
 python3 tools/build.py
@@ -51,9 +51,10 @@ Für eine eigene Domain: Settings → Pages → Custom domain, und „Enforce HT
 
 ## Aus der früheren Community-Seite (`~/Desktop/saba-oldtimers`) übernommen
 
-Übernommen: die deutsche Sprachfassung, das Laufband und der Facebook-/Community-Abschnitt.
+Übernommen: das Laufband und der Facebook-/Community-Abschnitt.
 Nicht übernommen, weil dort als Platzhalter oder erfunden gekennzeichnet: „Seit 1987“, Mitglieder- und
 Fahrzeugzahlen, die Termine 2027, die Beispiel-Beiträge sowie die fremden Oldtimer-Fotos.
+Die deutsche Sprachfassung wurde später auf Wunsch durch eine englische ersetzt.
 Die Zitate im Community-Abschnitt sind echte Beiträge der Facebook-Seite vom Dezember 2026.
 
 ## Vor der Veröffentlichung prüfen

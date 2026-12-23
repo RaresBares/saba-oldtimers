@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Erzeugt die statische Saba-Oldtimers-Website (RO + DE) in ../public.
+"""Erzeugt die statische Saba-Oldtimers-Website (RO + EN) in ../public.
 
 Aufruf:  python3 tools/build.py
-Texte stehen unten in T (ro/de). Nach Änderungen neu ausführen und die erzeugten HTML-Dateien committen.
+Texte stehen unten in T (ro/en). Nach Änderungen neu ausführen und die erzeugten HTML-Dateien committen.
 """
 import html, os, re
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
+BASE = 'https://raresbares.github.io/saba-oldtimers/'  # bei eigener Domain hier anpassen
 TEL, TEL_SHOW, MAIL = '+40771702956', '0771 702 956', 'sabaoldtimers@gmail.com'
 FB, IG = 'https://www.facebook.com/ROSAUTO/', 'https://www.instagram.com/saba_oldtimers'
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
@@ -15,7 +16,7 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' 
 # ───────────────────────── Texte ─────────────────────────
 T = {
  'ro': dict(
-  lang='ro', home='index.html', other='de.html', other_label='DE', other_name='Deutsch', privacy='confidentialitate.html',
+  lang='ro', home='index.html', other='en.html', other_label='EN', other_name='English', privacy='confidentialitate.html',
   title='Saba Oldtimers — Restaurări auto de epocă, Fălticeni',
   desc='Atelier de restaurare pentru automobile clasice în Fălticeni, Suceava: sablare, caroserie, vopsitorie, tapițerie și mecanică. Redăm viață legendelor.',
   skip='Sari la conținut', menu='Meniu', nav_aria='Navigare principală',
@@ -24,7 +25,7 @@ T = {
   hero_eyebrow='Atelier de restaurare · Fălticeni, Suceava', hero_h='Redăm viață <em>legendelor.</em>',
   hero_lead='Sablare, caroserie, vopsitorie, tapițerie și mecanică pentru automobile clasice — sub același acoperiș, cu fiecare etapă la vedere.',
   cta_quote='Cere o evaluare', cta_call='Sună acum', strip_aria='Pe scurt',
-  s1='Sub un singur acoperiș', s1b='de la sablare la tapițerie', s2='Română · Deutsch · English', s2b='vorbim limba dumneavoastră',
+  s1='Sub un singur acoperiș', s1b='de la sablare la tapițerie', s2='Română · English · Deutsch', s2b='vorbim limba dumneavoastră',
   s3='Clasice americane', s3b='Mustang, Mach 1, F-Series',
   marquee=['Sablare', 'Caroserie', 'Vopsitorie', 'Tapițerie', 'Mecanică', 'Piese proiectate 3D'],
   p_eyebrow='Venim în întâmpinarea dumneavoastră', p_h='Mașina este a dumneavoastră. <em>Drumul îl facem împreună.</em>',
@@ -99,148 +100,150 @@ T = {
   cr_lead='Fotografiile din atelier aparțin Saba Oldtimers. Cele trei imagini de mai jos provin de la Wikimedia Commons și sunt folosite sub licențele indicate; au fost redimensionate și decupate.',
   e404_h='Drumul acesta <em>nu duce nicăieri.</em>', e404_t='Pagina pe care o căutați nu există sau a fost mutată.', e404_b='Înapoi acasă',
  ),
- 'de': dict(
-  lang='de', home='de.html', other='index.html', other_label='RO', other_name='Română', privacy='datenschutz.html',
-  title='Saba Oldtimers — Oldtimer-Restaurierung in Fălticeni, Rumänien',
-  desc='Restaurierungswerkstatt für klassische Automobile in Fălticeni, Rumänien: Sandstrahlen, Karosserie, Lackierung, Polsterei und Mechanik. Wir erwecken Legenden zu neuem Leben.',
-  skip='Zum Inhalt springen', menu='Menü', nav_aria='Hauptnavigation',
-  n_serv='Leistungen', n_mach='Mach 1', n_work='Projekte', n_roads='Straßen', n_comm='Community', n_contact='Kontakt',
-  hero_alt='Restaurierter schwarzer Ford Mustang in der Werkstatt von Saba Oldtimers',
-  hero_eyebrow='Restaurierungswerkstatt · Fălticeni, Rumänien', hero_h='Wir erwecken Legenden <em>zu neuem Leben.</em>',
-  hero_lead='Sandstrahlen, Karosserie, Lackierung, Polsterei und Mechanik für klassische Automobile — unter einem Dach, jeder Arbeitsschritt nachvollziehbar.',
-  cta_quote='Einschätzung anfragen', cta_call='Jetzt anrufen', strip_aria='Auf einen Blick',
-  s1='Alles unter einem Dach', s1b='vom Sandstrahlen bis zur Polsterei', s2='Română · Deutsch · English', s2b='wir sprechen Ihre Sprache',
-  s3='Amerikanische Klassiker', s3b='Mustang, Mach 1, F-Serie',
-  marquee=['Sandstrahlen', 'Karosserie', 'Lackierung', 'Polsterei', 'Mechanik', '3D-konstruierte Teile'],
-  p_eyebrow='Wir kommen Ihnen entgegen', p_h='Das Auto gehört Ihnen. <em>Den Weg gehen wir gemeinsam.</em>',
-  p1='Direkt mit der Werkstatt sprechen', p1t='Keine Hotline, keine endlosen Formulare. Ein Anruf oder eine Nachricht, und Sie erfahren von den Leuten, die am Auto arbeiten, was möglich ist.',
-  p2='Einschätzung anhand weniger Fotos', p2t='Sie beschreiben uns das Auto und Ihre Wünsche. Wir melden uns mit ersten Eindrücken und vereinbaren einen Werkstattbesuch, wann es Ihnen passt.',
-  p3='Jeder Schritt sichtbar', p3t='Wir veröffentlichen Fotos aus der Werkstatt, während die Arbeit vorangeht: von der gestrahlten Karosserie bis zur letzten Naht.',
-  sv_eyebrow='Leistungen', sv_h='Alles, was ein Klassiker braucht, <em>an einem Ort.</em>',
+ 'en': dict(
+  lang='en', home='en.html', other='index.html', other_label='RO', other_name='Română', privacy='privacy.html',
+  title='Saba Oldtimers — Classic car restoration in Fălticeni, Romania',
+  desc='Restoration workshop for classic cars in Fălticeni, Romania: media blasting, bodywork, paint, upholstery and mechanics. We bring legends back to life.',
+  skip='Skip to content', menu='Menu', nav_aria='Main navigation',
+  n_serv='Services', n_mach='Mach 1', n_work='Projects', n_roads='Roads', n_comm='Community', n_contact='Contact',
+  hero_alt='Restored black Ford Mustang in the Saba Oldtimers workshop',
+  hero_eyebrow='Restoration workshop · Fălticeni, Romania', hero_h='We bring legends <em>back to life.</em>',
+  hero_lead='Media blasting, bodywork, paint, upholstery and mechanics for classic cars — under one roof, with every stage in plain sight.',
+  cta_quote='Request an assessment', cta_call='Call now', strip_aria='At a glance',
+  s1='Everything under one roof', s1b='from blasting to upholstery', s2='Română · English · Deutsch', s2b='we speak your language',
+  s3='American classics', s3b='Mustang, Mach 1, F-Series',
+  marquee=['Media blasting', 'Bodywork', 'Paint', 'Upholstery', 'Mechanics', '3D-designed parts'],
+  p_eyebrow='We meet you halfway', p_h='The car is yours. <em>We travel the road together.</em>',
+  p1='Talk to the workshop directly', p1t='No call centre, no endless forms. One call or message and you hear what is possible from the people who work on the car.',
+  p2='An assessment from a few photos', p2t='Tell us about the car and what you have in mind. We come back with first impressions and arrange a workshop visit when it suits you.',
+  p3='Every stage in plain sight', p3t='We publish photos from the workshop as the work moves forward: from the blasted shell to the last stitch.',
+  sv_eyebrow='Services', sv_h='Everything a classic car needs, <em>in one place.</em>',
   services=[
-   ('112', 'Bis aufs blanke Metall gestrahlte Mustang-Karosserie', 'Sandstrahlen', 'Wir entfernen Rost und alte Schichten bis aufs blanke Metall. Erst dann zeigt sich der wahre Zustand der Karosserie.'),
-   ('109', 'Mustang-Fastback-Karosserie in Arbeit', 'Karosserie und Blecharbeiten', 'Böden, Kotflügel, Schweller und Bleche werden instand gesetzt oder ersetzt und nach Originalmaß ausgerichtet.'),
-   ('010', 'Frisch rot lackierte Karosserieteile', 'Lackierung in der Kabine', 'Grundierung, Basislack und Klarlack in eigener Lackierkabine, auf der Karosserie und auf jedem Teil einzeln.'),
-   ('172', 'Zweifarbig neu bezogene Sitzbänke', 'Polsterei und Innenraum', 'Sitze, Türverkleidungen, Teppiche und Himmel im Stil der Epoche, mit genähten und geprägten Details.'),
-   ('139', 'Überholter V8-Motor', 'Mechanik und Motor', 'Motoren, Getriebe, Bremsen und Fahrwerke werden überholt und in einen Motorraum gesetzt, der so sauber ist wie das Äußere.'),
-   ('067', '3D-Modell eines Karosserieteils', '3D-konstruierte Teile', 'Wenn ein Teil nicht mehr zu bekommen ist, vermessen wir es, konstruieren es am Rechner und bauen es nach.')],
-  st_eyebrow='Gerade in der Werkstatt', st_h='Ford Mustang Mach 1, 1969 — <em>vom Metall zur Farbe.</em>',
-  st_lead='Drei Mach 1 stehen derzeit in unserer Restaurierungslinie. Die Fotos zeigen den Weg einer Karosserie durch die Werkstatt, Schritt für Schritt.',
-  story=[('132', 'Ankunft', 'So kommt er an', 'Müder Lack, Bleche aus drei Epochen und viele Unbekannte darunter.'),
-         ('111', 'Strahlen', 'Sandstrahlen', 'Die Karosserie liegt blank. Nichts bleibt verborgen.'),
-         ('109', 'Karosserie', 'Karosserie', 'Das Blech wird instand gesetzt, die Flächen gerichtet und vorbereitet.'),
-         ('096', 'Grundierung', 'Grundierung', 'Die Grundierung ebnet die Karosserie und schützt sie.'),
-         ('008', 'Kabine', 'In der Kabine', 'Die Karosserie steht abgeklebt in der Lackierkabine, bereit für die Farbe.'),
-         ('021', 'Farbe', 'Farbe', 'Das endgültige Rot, frisch aufgetragen. Es folgen Politur und Montage.')],
-  w_eyebrow='Projekte', w_h='Autos, die <em>durch unsere Hände gegangen sind.</em>', w_filter='Projekte filtern',
-  f_all='Alle', f_aramiu='Mustang Coupé kupfer', f_negru='Mustang Coupé schwarz', f_mach1='Mach 1 · 1969', f_f100='Ford Pick-up', f_detalii='Details',
-  r_eyebrow='Nach der Restaurierung', r_h='Restauriert in Fălticeni. <em>Gemacht für Rumäniens Straßen.</em>',
-  r_lead='Ein Klassiker gehört nicht unter die Plane. Vom Werkstatttor führt der Weg zu Schlössern, über die Berge und wieder nach Hause.',
-  r_photo='Foto', r_crop='zugeschnitten',
-  pr_eyebrow='So arbeiten wir', pr_h='Acht Schritte, <em>keine Überraschungen.</em>', pr_lead='Sie wissen von Anfang an, was mit Ihrem Auto geschieht und in welcher Reihenfolge.',
-  steps=[('Anfrage', 'Sie schreiben oder rufen an und erzählen uns vom Auto.'), ('Begutachtung', 'Wir sehen uns das Auto an und klären, was es wirklich braucht.'),
-         ('Kostenvoranschlag', 'Sie erhalten die vorgeschlagenen Arbeiten in Etappen, bevor wir beginnen.'), ('Zerlegen und Strahlen', 'Das Auto wird zerlegt, die Karosserie blank gestrahlt.'),
-         ('Karosserie', 'Wir setzen das Blech instand und richten jedes Teil aus.'), ('Lackierung', 'Grundierung, Farbe und Klarlack in der Kabine.'),
-         ('Montage und Polsterei', 'Mechanik, Innenraum und Chrom kehren an ihren Platz zurück.'), ('Probefahrt und Übergabe', 'Wir prüfen alles und übergeben Ihnen die Schlüssel.')],
-  c_eyebrow='Community', c_h='Die Werkstatt, <em>Tag für Tag, auf Facebook.</em>',
-  c_lead='Dort erscheinen die ersten Fotos von jedem Auto, das die Werkstatt betritt oder verlässt. Folgen Sie uns und schreiben Sie uns jederzeit.',
-  c_follow='Auf Facebook folgen', c_ig='Instagram', c_from='Von unserer Seite (übersetzt)',
-  posts=[('Dezember 2026', 'Heute verabschieden wir uns von einem besonderen Mustang! Der Ford Mustang Coupé 1967 Deluxe in seinem wunderschönen Blau hat heute unsere Werkstatt verlassen und ist auf dem Weg zu seinem Besitzer.'),
-         ('Dezember 2026', 'Nächste Woche kommt ein weiterer Mustang vom Sandstrahlen: ein Coupé von 1969 mit dem legendären 351er V8. Es folgt die Instandsetzung der Karosserie.')],
-  ct_eyebrow='Kontakt', ct_h='Erzählen Sie uns <em>von Ihrem Auto.</em>',
-  ct_lead='Am schnellsten erreichen Sie uns telefonisch. Wenn Sie lieber schreiben, füllen Sie das Formular aus: Ihr E-Mail-Programm öffnet sich mit der fertigen Nachricht.',
-  l_phone='Telefon', l_mail='E-Mail', l_shop='Werkstatt', l_lang='Sprachen', l_follow='Folgen', l_map='In Karten öffnen →', county='Kreis Suceava, Rumänien',
-  fm_h='Einschätzung anfragen', fm_name='Name', fm_car='Fahrzeug', fm_car_ph='z. B. Ford Mustang Coupé 1967', fm_want='Was Sie wünschen', fm_msg='Details (optional)',
-  fm_msg_ph='Zustand des Autos, bereits erledigte Arbeiten, Ihr Ziel…',
-  fm_opts=['Komplettrestaurierung', 'Sandstrahlen', 'Karosserie', 'Lackierung', 'Polsterei', 'Mechanik', 'Sonstiges'],
-  fm_send='E-Mail vorbereiten', fm_subject='Anfrage Einschätzung',
-  fm_ok='Ihr E-Mail-Programm wurde mit der vorbereiteten Nachricht geöffnet. Falls nichts passiert ist, schreiben Sie an sabaoldtimers@gmail.com oder rufen Sie +40 771 702 956 an.',
-  fm_hint='Das Formular sendet nichts an die Website: Die Nachricht geht aus Ihrem eigenen E-Mail-Postfach hinaus.',
-  t_eyebrow='Datenschutz und Sicherheit', t_h='Eine Website, die <em>Sie nicht verfolgt.</em>',
-  trust=['Keine Cookies, keine Werbung, keine Analysewerkzeuge.', 'Keine Dateien von Dritten: Schriften, Bilder und Skripte kommen von dieser Website.',
-         'Die Website erhebt und speichert keine Daten: Ihre Anfrage geht aus Ihrem E-Mail-Postfach hinaus.', 'Strenge Content-Security-Policy (CSP), auf der folgenden Seite überprüfbar.'],
-  t_btn='Prüfungen ansehen',
-  ft_tag='Respekt vor der Geschichte.', ft_site='Website', ft_firm='Firmendaten', ft_privacy='Datenschutz und Sicherheit', ft_credits='Bildnachweise',
-  ft_anpc='ANPC — alternative Streitbeilegung (Rumänien)', ft_copy='Fotos aus unserer Werkstatt. Die drei Bilder von Schlössern und Straßen: Wikimedia Commons, siehe Bildnachweise.',
-  fab='Werkstatt anrufen', lb_aria='Vergrößertes Foto', lb_close='Schließen', lb_prev='Vorheriges Foto', lb_next='Nächstes Foto',
-  pv_title='Datenschutz und Sicherheit', pv_h='Ihre <em>Daten</em>',
-  pv_lead='Kurz gesagt: Diese Website erhebt nichts. Es gibt keine Konten, keine Cookies, keine Werbung und keine Analysewerkzeuge.',
-  pv_checks_h='Prüfungen in Echtzeit', pv_checks_lead='Die folgenden Tests laufen jetzt in Ihrem Browser gegen diese Seite.',
-  pv_body='''<h2>Verantwortlich für die Website</h2>
-  <p>SABA OLDTIMERS EXPERT S.R.L., rumänische Steuernummer (CUI) 47329728, Werkstatt: Strada Țarancuței nr. 19, 725200 Fălticeni, Kreis Suceava, Rumänien. Kontakt: <a href="mailto:%(mail)s">%(mail)s</a>, <a href="tel:%(tel)s">+40 771 702 956</a>.</p>
-  <h2>Welche Daten uns erreichen</h2>
-  <ul><li><strong>Das Anfrageformular</strong> sendet nichts an die Website. Es bereitet eine E-Mail in Ihrem Programm vor; die Daten erreichen uns nur, wenn Sie diese E-Mail absenden. Wir verwenden sie, um Ihnen zu antworten.</li>
-  <li><strong>Telefonnummer und E-Mail-Adresse</strong>, die Sie uns nennen, verwenden wir ausschließlich für das Gespräch über Ihr Fahrzeug.</li></ul>
+   ('112', 'Mustang shell blasted to bare metal', 'Media blasting', 'We strip rust and old layers down to bare metal. Only then does the true condition of the body show.'),
+   ('109', 'Mustang fastback shell in progress', 'Bodywork and metalwork', 'Floors, wings, sills and panels repaired or replaced, and aligned to the original dimensions.'),
+   ('010', 'Body panels freshly painted red', 'Paint in our own booth', 'Primer, base coat and clear coat applied in our own booth, on the shell and on every panel separately.'),
+   ('172', 'Two-tone reupholstered seats', 'Upholstery and interior', 'Seats, door cards, carpets and headliners redone in period style, with stitched and embossed details.'),
+   ('139', 'Rebuilt V8 engine', 'Mechanics and engine', 'Engines, gearboxes, brakes and suspension rebuilt and fitted into an engine bay as clean as the outside.'),
+   ('067', '3D model of a body part', '3D-designed parts', 'When a part can no longer be found, we measure it, model it on the computer and rebuild it.')],
+  st_eyebrow='In the workshop now', st_h='Ford Mustang Mach 1, 1969 — <em>from metal to colour.</em>',
+  st_lead='Three Mach 1s are in our restoration line. The photos below follow a body shell through the workshop, stage by stage.',
+  story=[('132', 'Arrival', 'How it arrives', 'Tired paint, panels from three different eras and many unknowns underneath.'),
+         ('111', 'Blasting', 'Media blasting', 'The shell is down to bare metal. Nothing stays hidden.'),
+         ('109', 'Bodywork', 'Bodywork', 'The metal is repaired and the surfaces are straightened and prepared.'),
+         ('096', 'Primer', 'Primer', 'Coats of primer even out the body and protect it.'),
+         ('008', 'Booth', 'In the booth', 'The shell goes into the paint booth, masked and ready for colour.'),
+         ('021', 'Colour', 'Colour', 'The final red, freshly applied. Polishing and assembly come next.')],
+  w_eyebrow='Projects', w_h='Cars that have passed <em>through our hands.</em>', w_filter='Filter projects',
+  f_all='All', f_aramiu='Mustang Coupé, copper', f_negru='Mustang Coupé, black', f_mach1='Mach 1 · 1969', f_f100='Ford pick-up', f_detalii='Details',
+  r_eyebrow='After the restoration', r_h="Restored in Fălticeni. <em>Made for Romania's roads.</em>",
+  r_lead='A classic car is not made to sit under a cover. From the workshop gate, the road leads to castles, over the mountains and back home.',
+  r_photo='Photo', r_crop='cropped',
+  pr_eyebrow='How we work', pr_h='Eight stages, <em>no surprises.</em>', pr_lead='You know from the start what happens to the car and in which order.',
+  steps=[('Enquiry', 'You write or call and tell us about the car.'), ('Assessment', 'We look at the car and establish what it really needs.'),
+         ('Estimate', 'You receive the proposed work, stage by stage, before we begin.'), ('Strip-down and blasting', 'The car is taken apart and the shell goes to bare metal.'),
+         ('Bodywork', 'We repair the metal and align every panel.'), ('Paint', 'Primer, colour and clear coat, in the booth.'),
+         ('Assembly and upholstery', 'Mechanics, interior and chrome go back in place.'), ('Testing and handover', 'We check everything and hand you the keys.')],
+  c_eyebrow='Community', c_h='The workshop, <em>day by day, on Facebook.</em>',
+  c_lead='That is where the first photos appear of every car entering or leaving the workshop. Follow us and write to us any time.',
+  c_follow='Follow on Facebook', c_ig='Instagram', c_from='From our page (translated)',
+  posts=[('December 2026', 'Today we say goodbye to a special Mustang! The Ford Mustang Coupé 1967 Deluxe, in its superb blue, left our workshop today and is on its way to its owner.'),
+         ('December 2026', 'Next week it is the turn of another Mustang to come out of blasting: a 1969 Coupé with the legendary 351 V8. The bodywork stage comes next.')],
+  ct_eyebrow='Contact', ct_h='Tell us <em>about your car.</em>',
+  ct_lead='The quickest way to reach us is by phone. If you prefer to write, fill in the form: your email program opens with the message ready.',
+  l_phone='Phone', l_mail='Email', l_shop='Workshop', l_lang='Languages', l_follow='Follow us', l_map='Open in maps →', county='Suceava County, Romania',
+  fm_h='Request an assessment', fm_name='Name', fm_car='Car', fm_car_ph='e.g. Ford Mustang Coupé 1967', fm_want='What you need', fm_msg='Details (optional)',
+  fm_msg_ph='Condition of the car, work already done, what you want in the end…',
+  fm_opts=['Full restoration', 'Media blasting', 'Bodywork', 'Paint', 'Upholstery', 'Mechanics', 'Something else'],
+  fm_send='Prepare the email', fm_subject='Assessment request',
+  fm_ok='Your email program has opened with the message prepared. If nothing happened, write to sabaoldtimers@gmail.com or call +40 771 702 956.',
+  fm_hint='The form sends nothing to the website: the message leaves from your own email account.',
+  t_eyebrow='Privacy and security', t_h='A website that <em>does not track you.</em>',
+  trust=['No cookies, no advertising, no analytics tools.', 'No files loaded from third parties: fonts, images and scripts all come from this site.',
+         'The site collects and stores no data: your request leaves from your own email.', 'A strict Content Security Policy (CSP), which you can verify on the page below.'],
+  t_btn='See the checks',
+  ft_tag='Respect for history.', ft_site='Site', ft_firm='Company details', ft_privacy='Privacy and security', ft_credits='Photo credits',
+  ft_anpc='ANPC — alternative dispute resolution (Romania)', ft_copy='Photos from our workshop. The three images of castles and roads: Wikimedia Commons, see photo credits.',
+  fab='Call the workshop', lb_aria='Enlarged photo', lb_close='Close', lb_prev='Previous photo', lb_next='Next photo',
+  pv_title='Privacy and security', pv_h='Your <em>data</em>',
+  pv_lead='In short: this website collects nothing. It has no accounts, no cookies, no advertising and no analytics tools.',
+  pv_checks_h='Live checks', pv_checks_lead='The tests below run right now, in your browser, against this page.',
+  pv_body='''<h2>Who is responsible for the site</h2>
+  <p>SABA OLDTIMERS EXPERT S.R.L., Romanian tax number (CUI) 47329728, workshop at Strada Țarancuței nr. 19, 725200 Fălticeni, Suceava County, Romania. Contact: <a href="mailto:%(mail)s">%(mail)s</a>, <a href="tel:%(tel)s">+40 771 702 956</a>.</p>
+  <h2>What data reaches us</h2>
+  <ul><li><strong>The assessment form</strong> sends nothing to the website. It prepares an email in your own program; the data reaches us only if you send that email. We use it to reply to you.</li>
+  <li><strong>The phone number and email address</strong> you give us are used only to talk about your car.</li></ul>
   <h2>Hosting</h2>
-  <p>Die Website liegt bei GitHub Pages. Wie jeder Hoster verarbeitet GitHub technisch die IP-Adresse der Besucher in Server-Logdateien. Näheres steht in der Datenschutzerklärung von GitHub.</p>
-  <h2>Cookies und Dritte</h2>
-  <p>Die Website setzt keine Cookies und lädt nichts von Dritten, deshalb gibt es kein Einwilligungsbanner. Links zu Facebook, Instagram und Karten öffnen sich erst, wenn Sie darauf klicken; dort gelten die Regeln dieser Dienste.</p>
-  <h2>Ihre Rechte</h2>
-  <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerspruch für die Daten, die Sie uns geschickt haben. Schreiben Sie uns an die obige Adresse. Beschwerden nimmt die rumänische Aufsichtsbehörde ANSPDCP entgegen (<a href="https://www.dataprotection.ro/" rel="noopener" target="_blank">dataprotection.ro</a>).</p>
-  <h2>Hinweis</h2>
-  <p>Dieser Text ist ein Ausgangspunkt und sollte vor der Veröffentlichung juristisch geprüft werden, auch im Hinblick auf eine Anbieterkennzeichnung.</p>''',
-  cr_title='Bildnachweise', cr_h='Bild<em>nachweise</em>',
-  cr_lead='Die Werkstattfotos gehören Saba Oldtimers. Die folgenden drei Bilder stammen von Wikimedia Commons und werden unter den genannten Lizenzen verwendet; sie wurden verkleinert und zugeschnitten.',
-  e404_h='Dieser Weg <em>führt nirgendwohin.</em>', e404_t='Die gesuchte Seite gibt es nicht oder sie wurde verschoben.', e404_b='Zur Startseite',
+  <p>The site is hosted on GitHub Pages. Like any host, GitHub technically processes visitors' IP addresses in its server logs. Details are in GitHub's privacy statement.</p>
+  <h2>Cookies and third parties</h2>
+  <p>The site sets no cookies and loads nothing from third parties, which is why there is no consent banner. Links to Facebook, Instagram and maps open only when you click them; from there the rules of those services apply.</p>
+  <h2>Your rights</h2>
+  <p>You have the right to access, correct, delete and object to the use of the data you sent us. Write to us at the address above. You can lodge a complaint with the Romanian supervisory authority ANSPDCP (<a href="https://www.dataprotection.ro/" rel="noopener" target="_blank">dataprotection.ro</a>).</p>
+  <h2>Note</h2>
+  <p>This text is a starting point and should be reviewed by a lawyer before publication.</p>''',
+  cr_title='Photo credits', cr_h='Photo <em>credits</em>',
+  cr_lead='The workshop photos belong to Saba Oldtimers. The three images below come from Wikimedia Commons and are used under the licences shown; they were resized and cropped.',
+  e404_h='This road <em>leads nowhere.</em>', e404_t='The page you are looking for does not exist or has been moved.', e404_b='Back to the home page',
  ),
 }
 
-# Galerie: (Bild, Kategorie, RO, DE, Form)
+# Galerie: (Bild, Kategorie, RO, EN, Form)
 SHOTS = [
- ('148', 'aramiu', 'Mustang Coupé arămiu — față, capotă ridicată', 'Mustang Coupé kupfer — Front, Haube offen', 'wide'),
- ('032', 'negru', 'Mustang Coupé negru — în atelier', 'Mustang Coupé schwarz — in der Werkstatt', ''),
- ('058', 'aramiu', 'Bord și volan refăcute', 'Armaturenbrett und Lenkrad, neu aufgebaut', 'tall'),
- ('021', 'mach1', 'Mach 1 — culoarea finală, în cabină', 'Mach 1 — Endlack in der Kabine', ''),
- ('137', 'aramiu', 'Mustang Coupé arămiu — profil', 'Mustang Coupé kupfer — Profil', ''),
- ('040', 'negru', 'Mustang Coupé negru — trei sferturi spate', 'Mustang Coupé schwarz — Heck schräg', 'wide'),
- ('139', 'aramiu', 'Motor V8 recondiționat', 'Überholter V8-Motor', ''),
- ('166', 'f100', 'Ford pick-up — la sosirea în atelier', 'Ford Pick-up — bei der Ankunft', 'tall'),
- ('132', 'mach1', 'Mach 1 — înainte de restaurare', 'Mach 1 — vor der Restaurierung', ''),
- ('144', 'aramiu', 'Interior în două tonuri', 'Zweifarbiger Innenraum', ''),
- ('111', 'mach1', 'Mach 1 — caroserie sablată', 'Mach 1 — gestrahlte Karosserie', ''),
- ('038', 'negru', 'Interior negru cu paspoal roșu', 'Schwarzer Innenraum mit rotem Keder', ''),
- ('020', 'mach1', 'Mach 1 — compartiment motor vopsit', 'Mach 1 — lackierter Motorraum', 'wide'),
- ('174', 'detalii', 'Tapițerie embosată', 'Geprägtes Polster', ''),
- ('164', 'f100', 'Ford pick-up — patina anilor', 'Ford Pick-up — Patina der Jahre', ''),
- ('109', 'mach1', 'Mach 1 — caroserie în lucru', 'Mach 1 — Karosserie in Arbeit', ''),
- ('145', 'aramiu', 'Mustang Coupé arămiu — spate', 'Mustang Coupé kupfer — Heck', ''),
- ('041', 'negru', 'Mustang Coupé negru — spate', 'Mustang Coupé schwarz — Heck', ''),
- ('031', 'negru', 'Compartiment motor', 'Motorraum', ''),
- ('000', 'detalii', 'Podea și evacuare refăcute', 'Unterboden und Auspuff, neu aufgebaut', ''),
- ('096', 'mach1', 'Mach 1 — în grund', 'Mach 1 — grundiert', ''),
- ('008', 'mach1', 'Mach 1 — în cabina de vopsit', 'Mach 1 — in der Lackierkabine', ''),
- ('010', 'mach1', 'Elemente vopsite separat', 'Einzeln lackierte Teile', ''),
- ('135', 'mach1', 'Mach 1 — la sosire', 'Mach 1 — bei der Ankunft', ''),
- ('138', 'aramiu', 'Mustang Coupé arămiu', 'Mustang Coupé kupfer', ''),
- ('146', 'aramiu', 'Mustang Coupé arămiu — trei sferturi față', 'Mustang Coupé kupfer — Front schräg', ''),
- ('142', 'aramiu', 'Mustang Coupé arămiu — spate', 'Mustang Coupé kupfer — Heckansicht', ''),
- ('055', 'aramiu', 'Banchetă spate retapițată', 'Neu bezogene Rückbank', 'tall'),
- ('036', 'negru', 'Mustang Coupé negru — profil', 'Mustang Coupé schwarz — Profil', ''),
- ('035', 'negru', 'Jante și anvelope de epocă', 'Zeitgenössische Felgen und Reifen', ''),
- ('044', 'negru', 'Mustang Coupé negru — față', 'Mustang Coupé schwarz — Front', ''),
- ('165', 'f100', 'Ford pick-up — cabină', 'Ford Pick-up — Kabine', ''),
- ('160', 'f100', 'Ford pick-up — detaliu', 'Ford Pick-up — Detail', ''),
- ('157', 'f100', 'Ford pick-up — șasiu', 'Ford Pick-up — Rahmen', ''),
- ('003', 'detalii', 'Punte spate și evacuare', 'Hinterachse und Auspuff', ''),
- ('172', 'detalii', 'Scaune retapițate', 'Neu bezogene Sitze', ''),
- ('178', 'detalii', 'Bloc motor V8', 'V8-Motorblock', 'tall'),
- ('078', 'detalii', 'Panouri noi de caroserie', 'Neue Karosseriebleche', ''),
- ('026', 'detalii', 'Tester de epocă pentru aprindere', 'Historischer Zündungstester', 'tall'),
+ ('148', 'aramiu', 'Mustang Coupé arămiu — față, capotă ridicată', 'Copper Mustang Coupé — front, bonnet up', 'wide'),
+ ('032', 'negru', 'Mustang Coupé negru — în atelier', 'Black Mustang Coupé — in the workshop', ''),
+ ('058', 'aramiu', 'Bord și volan refăcute', 'Dashboard and steering wheel, rebuilt', 'tall'),
+ ('021', 'mach1', 'Mach 1 — culoarea finală, în cabină', 'Mach 1 — final colour, in the booth', ''),
+ ('137', 'aramiu', 'Mustang Coupé arămiu — profil', 'Copper Mustang Coupé — profile', ''),
+ ('040', 'negru', 'Mustang Coupé negru — trei sferturi spate', 'Black Mustang Coupé — rear three-quarter', 'wide'),
+ ('139', 'aramiu', 'Motor V8 recondiționat', 'Rebuilt V8 engine', ''),
+ ('166', 'f100', 'Ford pick-up — la sosirea în atelier', 'Ford pick-up — on arrival', 'tall'),
+ ('132', 'mach1', 'Mach 1 — înainte de restaurare', 'Mach 1 — before restoration', ''),
+ ('144', 'aramiu', 'Interior în două tonuri', 'Two-tone interior', ''),
+ ('111', 'mach1', 'Mach 1 — caroserie sablată', 'Mach 1 — blasted shell', ''),
+ ('038', 'negru', 'Interior negru cu paspoal roșu', 'Black interior with red piping', ''),
+ ('020', 'mach1', 'Mach 1 — compartiment motor vopsit', 'Mach 1 — painted engine bay', 'wide'),
+ ('174', 'detalii', 'Tapițerie embosată', 'Embossed upholstery', ''),
+ ('164', 'f100', 'Ford pick-up — patina anilor', 'Ford pick-up — the patina of years', ''),
+ ('109', 'mach1', 'Mach 1 — caroserie în lucru', 'Mach 1 — bodywork in progress', ''),
+ ('145', 'aramiu', 'Mustang Coupé arămiu — spate', 'Copper Mustang Coupé — rear', ''),
+ ('041', 'negru', 'Mustang Coupé negru — spate', 'Black Mustang Coupé — rear', ''),
+ ('031', 'negru', 'Compartiment motor', 'Engine bay', ''),
+ ('000', 'detalii', 'Podea și evacuare refăcute', 'Floor and exhaust, rebuilt', ''),
+ ('096', 'mach1', 'Mach 1 — în grund', 'Mach 1 — in primer', ''),
+ ('008', 'mach1', 'Mach 1 — în cabina de vopsit', 'Mach 1 — in the paint booth', ''),
+ ('010', 'mach1', 'Elemente vopsite separat', 'Panels painted separately', ''),
+ ('135', 'mach1', 'Mach 1 — la sosire', 'Mach 1 — on arrival', ''),
+ ('138', 'aramiu', 'Mustang Coupé arămiu', 'Copper Mustang Coupé', ''),
+ ('146', 'aramiu', 'Mustang Coupé arămiu — trei sferturi față', 'Copper Mustang Coupé — front three-quarter', ''),
+ ('142', 'aramiu', 'Mustang Coupé arămiu — spate', 'Copper Mustang Coupé — rear view', ''),
+ ('055', 'aramiu', 'Banchetă spate retapițată', 'Reupholstered rear bench', 'tall'),
+ ('036', 'negru', 'Mustang Coupé negru — profil', 'Black Mustang Coupé — profile', ''),
+ ('035', 'negru', 'Jante și anvelope de epocă', 'Period wheels and tyres', ''),
+ ('044', 'negru', 'Mustang Coupé negru — față', 'Black Mustang Coupé — front', ''),
+ ('165', 'f100', 'Ford pick-up — cabină', 'Ford pick-up — cab', ''),
+ ('160', 'f100', 'Ford pick-up — detaliu', 'Ford pick-up — detail', ''),
+ ('157', 'f100', 'Ford pick-up — șasiu', 'Ford pick-up — chassis', ''),
+ ('003', 'detalii', 'Punte spate și evacuare', 'Rear axle and exhaust', ''),
+ ('172', 'detalii', 'Scaune retapițate', 'Reupholstered seats', ''),
+ ('178', 'detalii', 'Bloc motor V8', 'V8 engine block', 'tall'),
+ ('078', 'detalii', 'Panouri noi de caroserie', 'New body panels', ''),
+ ('026', 'detalii', 'Tester de epocă pentru aprindere', 'Period ignition tester', 'tall'),
 ]
 
 # Fremdbilder: (Datei, RO-Titel, DE-Titel, RO-Ort, DE-Ort, Autor, Lizenz, Lizenz-URL, Quelle)
 BYSA4, BYSA3 = 'https://creativecommons.org/licenses/by-sa/4.0', 'https://creativecommons.org/licenses/by-sa/3.0'
 C = 'https://commons.wikimedia.org/wiki/File:'
 ROADS = [
- ('loc-peles', 'Castelul Peleș', 'Schloss Peleș', 'Sinaia, Prahova', 'Sinaia, Rumänien', 'Myrabella', 'CC BY-SA 3.0', BYSA3, C + '01_Chateau_Peles.jpg'),
- ('loc-corvin', 'Castelul Corvinilor', 'Burg Hunedoara', 'Hunedoara', 'Hunedoara, Rumänien', 'Pudelek', 'CC BY-SA 4.0', BYSA4, C + 'Hunedoara_Castle_(Vajdahunyadi_v%C3%A1r)_by_Pudelek.jpg'),
- ('loc-drum', 'Transfăgărășan', 'Transfăgărășan', 'Munții Făgăraș', 'Făgăraș-Gebirge', 'rob Stoeltje', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0', C + 'Curing_road_trough_the_valley_(15235142965).jpg'),
+ ('loc-peles', 'Castelul Peleș', 'Peleș Castle', 'Sinaia, Prahova', 'Sinaia, Romania', 'Myrabella', 'CC BY-SA 3.0', BYSA3, C + '01_Chateau_Peles.jpg'),
+ ('loc-corvin', 'Castelul Corvinilor', 'Corvin Castle', 'Hunedoara', 'Hunedoara, Romania', 'Pudelek', 'CC BY-SA 4.0', BYSA4, C + 'Hunedoara_Castle_(Vajdahunyadi_v%C3%A1r)_by_Pudelek.jpg'),
+ ('loc-drum', 'Transfăgărășan', 'Transfăgărășan', 'Munții Făgăraș', 'Făgăraș Mountains', 'rob Stoeltje', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0', C + 'Curing_road_trough_the_valley_(15235142965).jpg'),
 ]
 e = html.escape
 
 
 def head(t, title, desc, page, robots=False, alt=None):
-    alts = ''.join(f'\n<link rel="alternate" hreflang="{l}" href="{h}">' for l, h in (alt or {}).items())
+    alts = ''.join(f'\n<link rel="alternate" hreflang="{l}" href="{BASE}{h}">' for l, h in (alt or {}).items())
+    if page:
+        alts += f'\n<link rel="canonical" href="{BASE}{"" if page == "index.html" else page}">'
     return f'''<!DOCTYPE html>
 <html lang="{t['lang']}" class="no-js">
 <head>
@@ -258,23 +261,30 @@ def head(t, title, desc, page, robots=False, alt=None):
 '''
 
 
-def nav(t, solid=False, sub=False):
+def nav(t, solid=False, sub=False, langs=('index.html', 'en.html')):
     p = t['home'] if sub else ''
-    return f'''<a class="skip" href="#continut">{t['skip']}</a>
+    cur = t['lang']
+    def lang_link(code, href, short, long_):
+        on = ' aria-current="true"' if code == cur else ''
+        return (f'<a href="{href}" lang="{code}" hreflang="{code}"{on} title="{long_}">'
+                f'<span class="lang-short" aria-hidden="true">{short}</span><span class="lang-long">{long_}</span></a>')
+    return f"""<a class="skip" href="#continut">{t['skip']}</a>
 <header class="nav{' is-solid' if solid else ''}" id="nav">
   <a class="brand" href="{t['home']}" aria-label="Saba Oldtimers"><span class="brand-mark">Saba</span><span class="brand-sub">Oldtimers</span></a>
-  <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="{t['menu']}"><span></span><span></span></button>
+  <div class="nav-tools">
+    <div class="lang" role="group" aria-label="Limbă / Language">{lang_link('ro', langs[0], 'RO', 'Română')}{lang_link('en', langs[1], 'EN', 'English')}</div>
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="{t['menu']}" data-open="{t['menu']}" data-close="{t['lb_close']}"><span></span><span></span></button>
+  </div>
   <nav class="nav-links" id="navLinks" aria-label="{t['nav_aria']}">
     <a href="{p}#servicii">{t['n_serv']}</a>
     <a href="{p}#proiecte">{t['n_work']}</a>
     <a href="{p}#drumuri">{t['n_roads']}</a>
     <a href="{p}#comunitate">{t['n_comm']}</a>
     <a href="{p}#contact">{t['n_contact']}</a>
-    <a href="{t['other']}" class="nav-account" lang="{'de' if t['lang'] == 'ro' else 'ro'}" hreflang="{'de' if t['lang'] == 'ro' else 'ro'}" title="{t['other_name']}">{t['other_label']}</a>
     <a href="tel:{TEL}" class="nav-phone">{TEL_SHOW}</a>
   </nav>
 </header>
-'''
+"""
 
 
 def footer_small(t):
@@ -294,7 +304,7 @@ def index(t):
     ld = ('{"@context":"https://schema.org","@type":"AutoRepair","name":"Saba Oldtimers","legalName":"SABA OLDTIMERS EXPERT S.R.L.",'
           f'"telephone":"{TEL}","email":"{MAIL}","address":{{"@type":"PostalAddress","streetAddress":"Strada Țarancuței nr. 19",'
           '"addressLocality":"Fălticeni","addressRegion":"Suceava","postalCode":"725200","addressCountry":"RO"},'
-          f'"knowsLanguage":["ro","de","en"],"sameAs":["{FB}","{IG}"]}}')
+          f'"knowsLanguage":["ro","en","de"],"sameAs":["{FB}","{IG}"]}}')
     mq = ''.join(f'<span>{m}</span><i>✦</i>' for m in t['marquee'])
     serv = ''.join(f'''
       <article class="serv reveal">
@@ -318,11 +328,12 @@ def index(t):
     posts = ''.join(f'<blockquote class="post reveal"><p>{e(p)}</p><footer>Saba Oldtimers · {d}</footer></blockquote>' for d, p in t['posts'])
     opts = ''.join(f'<option>{o}</option>' for o in t['fm_opts'])
     trust = ''.join(f'<li>{x}</li>' for x in t['trust'])
-    alt = {'ro': 'index.html', 'de': 'de.html', 'x-default': 'index.html'}
+    alt = {'ro': '', 'en': 'en.html', 'x-default': ''}
     return head(t, t['title'], t['desc'], t['home'], alt=alt) + f'''<meta property="og:title" content="Saba Oldtimers">
 <meta property="og:description" content="{e(t['desc'])}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="img/p032-l.webp">
+<meta property="og:image" content="{BASE}img/p032-l.webp">
+<meta property="og:url" content="{BASE}{"" if t["home"] == "index.html" else t["home"]}">
 <link rel="preload" as="image" href="img/p032-l.webp" imagesrcset="img/p032-s.webp 720w, img/p032-l.webp 1600w" imagesizes="100vw" fetchpriority="high">
 <script type="application/ld+json">{ld}</script>
 </head>
@@ -448,7 +459,7 @@ def index(t):
         <div><dt>{t['l_phone']}</dt><dd><a href="tel:{TEL}">+40 771 702 956</a></dd></div>
         <div><dt>{t['l_mail']}</dt><dd><a href="mailto:{MAIL}">{MAIL}</a></dd></div>
         <div><dt>{t['l_shop']}</dt><dd>Strada Țarancuței nr. 19<br>725200 Fălticeni, {t['county']}<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Strada+Tarancutei+19+Falticeni" rel="noopener" target="_blank">{t['l_map']}</a></dd></div>
-        <div><dt>{t['l_lang']}</dt><dd>Română · Deutsch · English</dd></div>
+        <div><dt>{t['l_lang']}</dt><dd>Română · English · Deutsch</dd></div>
         <div><dt>{t['l_follow']}</dt><dd><a href="{FB}" rel="noopener" target="_blank">Facebook</a> · <a href="{IG}" rel="noopener" target="_blank">Instagram</a></dd></div>
       </dl>
     </div>
@@ -519,8 +530,8 @@ def index(t):
 '''
 
 
-def sub(t, title, body, extra_js=''):
-    return (head(t, f'{title} — Saba Oldtimers', title, '', robots=False) + '</head>\n<body>\n' + nav(t, solid=True, sub=True)
+def sub(t, title, body, extra_js='', langs=('index.html', 'en.html')):
+    return (head(t, f'{title} — Saba Oldtimers', title, '', robots=False) + '</head>\n<body>\n' + nav(t, solid=True, sub=True, langs=langs)
             + f'<main id="continut" class="page"><div class="wrap">\n{body}\n</div></main>\n' + footer_small(t) + extra_js + '\n</body>\n</html>\n')
 
 
@@ -534,34 +545,34 @@ def privacy(t):
   <p>{t['pv_checks_lead']}</p>
 </div>
 <ul class="checks" id="checks"><li class="info"><b>…</b><span>…</span></li></ul>'''
-    return sub(t, t['pv_title'], body, '\n<script src="js/checks.js" defer></script>')
+    return sub(t, t['pv_title'], body, '\n<script src="js/checks.js" defer></script>', langs=('confidentialitate.html', 'privacy.html'))
 
 
 def credits():
-    ro, de = T['ro'], T['de']
+    ro, de = T['ro'], T['en']
     rows = ''.join(f'<li class="info"><b><img src="img/{c[0]}-s.webp" alt="" loading="lazy"></b><span><strong>{c[1]} / {c[2]}</strong>'
                    f'<a href="{c[8]}" rel="noopener" target="_blank">{e(c[5])}, Wikimedia Commons</a> · <a href="{c[7]}" rel="noopener license" target="_blank">{c[6]}</a></span></li>'
                    for c in ROADS)
     body = f'''<p class="eyebrow">{ro['cr_title']} · {de['cr_title']}</p>
 <h1>{ro['cr_h']}</h1>
 <p class="lead">{ro['cr_lead']}</p>
-<p class="lead" lang="de">{de['cr_lead']}</p>
+<p class="lead" lang="en">{de['cr_lead']}</p>
 <ul class="checks credits">{rows}</ul>'''
     return sub(ro, f"{ro['cr_title']} / {de['cr_title']}", body)
 
 
 def notfound():
-    ro, de = T['ro'], T['de']
+    ro, de = T['ro'], T['en']
     body = f'''<p class="eyebrow">404</p>
 <h1>{ro['e404_h']}</h1>
 <p class="lead">{ro['e404_t']}</p>
-<p class="lead" lang="de">{de['e404_h'].replace('<em>', '').replace('</em>', '')} {de['e404_t']}</p>
-<p class="hero-cta"><a class="btn btn-primary" href="index.html">{ro['e404_b']}</a> <a class="btn btn-ghost" href="de.html">{de['e404_b']}</a></p>'''
+<p class="lead" lang="en">{de['e404_h'].replace('<em>', '').replace('</em>', '')} {de['e404_t']}</p>
+<p class="hero-cta"><a class="btn btn-primary" href="index.html">{ro['e404_b']}</a> <a class="btn btn-ghost" href="en.html">{de['e404_b']}</a></p>'''
     return sub(ro, '404', body)
 
 
 def write(name, content):
-    assert not re.search(r'(href|src)="/', content), f'absoluter Pfad in {name}'  # GitHub Pages liegt in einem Unterordner
+    assert not re.search(r'(href|src)="/[^/]', content), f'absoluter Pfad in {name}'  # GitHub Pages liegt in einem Unterordner
     with open(os.path.join(OUT, name), 'w', encoding='utf-8') as f:
         f.write(content)
     print('geschrieben:', name, len(content))
@@ -569,10 +580,11 @@ def write(name, content):
 
 if __name__ == '__main__':
     write('index.html', index(T['ro']))
-    write('de.html', index(T['de']))
+    write('en.html', index(T['en']))
     write('confidentialitate.html', privacy(T['ro']))
-    write('datenschutz.html', privacy(T['de']))
+    write('privacy.html', privacy(T['en']))
     write('credite.html', credits())
     write('404.html', notfound())
-    write('robots.txt', 'User-agent: *\nAllow: /\n')
+    write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n')
+    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{BASE}{u}</loc></url>\n' for u in ('', 'en.html', 'confidentialitate.html', 'privacy.html', 'credite.html')) + '</urlset>\n')
     write('.nojekyll', '')
