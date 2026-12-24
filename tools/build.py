@@ -212,7 +212,7 @@ EXTRA = {
   pj_title_suffix='restaurare', pj_alt='fotografie din atelier', pj_source='Fotografii și texte publicate de atelier pe măsură ce lucrările au avansat.',
   months=['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'],
   proj_page='proiect-', proj_index='proiecte.html',
-  cfg_page='configurator.html', n_cfg='Configurator', cfg_title='Configurator 3D', cfg_desc='Alegeți upgrade-uri pentru un oldtimer și vedeți-le montate în 3D: frâne pe disc, servodirecție, jante, evacuare, interior, vopsea.',
+  cfg_page='configurator.html', n_cfg='Configurator', cfg_title='Configurator 3D', cfg_desc='Alegeți upgrade-uri pentru un oldtimer și vedeți-le montate în 3D: frâne pe disc, servodirecție, diferențial autoblocant, aprindere electronică, injecție, jante, interior.',
   cfg_h='Oldtimerul tău, piesă cu piesă', cfg_sub='Apasă pe un upgrade și vezi-l montat pe mașină.', cfg_load='Se încarcă mașina', cfg_upg='Upgrade-uri', cfg_paint='Vopsea', cfg_nojs='Configuratorul are nevoie de JavaScript.',
   ft_copy='Toate fotografiile sunt din atelierul nostru.',
   e3_eyebrow='Model 3D · Ford 351 Windsor V8, 1969', e3_loading='Se încarcă modelul 3D…', e3_note='Model 3D ilustrativ · derulați', e3_alt='Motor V8 recondiționat, pe stand',
@@ -221,6 +221,13 @@ EXTRA = {
    ('Îl desfacem <em>până la ultimul șurub.</em>', 'Chiulase, colector de admisie, baie de ulei, distribuție: fiecare ansamblu este scos, curățat și pus deoparte, în ordine.'),
    ('Sute de piese, <em>niciuna trecută cu vederea.</em>', 'Pistoane, biele, arbore cotit, supape, arcuri. Fiecare piesă este măsurată și verificată înainte de a merge mai departe.'),
    ('Apoi îl <em>asamblăm la loc.</em>', 'Cu garnituri noi, strâns la cuplurile corecte, reglat și gata de pornire.'),
+  ],
+  g3_eyebrow='Model 3D · Ford C6, cutie automată cu 3 trepte',
+  g3_steps=[
+   ('Și cutia, <em>până la ultimul disc.</em>', 'O Ford C6: trei trepte, carcasă din aluminiu turnată dintr-o singură bucată, făcută pentru V8-uri mari. Derulați și se desface.'),
+   ('Întâi <em>convertizorul și baia.</em>', 'Convertizorul iese primul. Urmează baia, filtrul și blocul de supape, cu toate canalele lui.'),
+   ('Trei ambreiaje, o bandă, <em>două seturi planetare.</em>', 'Fiecare disc de fricțiune, fiecare piston și fiecare bucșă este verificată. Ce este uzat se înlocuiește.'),
+   ('Și <em>înapoi în carcasă.</em>', 'Cu jocurile măsurate și garnituri noi, cutia se închide și merge înapoi pe mașină.'),
   ],
   p3t='Publicăm fotografii din atelier pe măsură ce lucrările avansează. Le găsiți aici, grupate pe proiecte, de la caroseria sablată până la ultima cusătură.',
  ),
@@ -248,7 +255,7 @@ EXTRA = {
   pj_title_suffix='restoration', pj_alt='workshop photo', pj_source='Photos and notes published by the workshop as the work progressed.',
   months=['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   proj_page='project-', proj_index='projects.html',
-  cfg_page='configurator-en.html', n_cfg='Configurator', cfg_title='3D configurator', cfg_desc='Pick upgrades for a classic car and watch them go on in 3D: disc brakes, power steering, wheels, exhaust, interior, paint.',
+  cfg_page='configurator-en.html', n_cfg='Configurator', cfg_title='3D configurator', cfg_desc='Pick upgrades for a classic car and watch them go on in 3D: disc brakes, power steering, limited-slip differential, electronic ignition, fuel injection, wheels, interior.',
   cfg_h='Your classic, piece by piece', cfg_sub='Tap an upgrade and watch it go onto the car.', cfg_load='Loading the car', cfg_upg='Upgrades', cfg_paint='Paint', cfg_nojs='The configurator needs JavaScript.',
   ft_copy='All photos are from our own workshop.',
   e3_eyebrow='3D model · Ford 351 Windsor V8, 1969', e3_loading='Loading the 3D model…', e3_note='Illustrative 3D model · scroll', e3_alt='Rebuilt V8 engine on a stand',
@@ -257,6 +264,13 @@ EXTRA = {
    ('We take it apart <em>down to the last bolt.</em>', 'Heads, intake manifold, oil pan, timing gear: every assembly is removed, cleaned and set aside, in order.'),
    ('Hundreds of parts, <em>none overlooked.</em>', 'Pistons, rods, crankshaft, valves, springs. Each part is measured and checked before it moves on.'),
    ('Then we <em>put it back together.</em>', 'With new gaskets, torqued to spec, tuned and ready to start.'),
+  ],
+  g3_eyebrow='3D model · Ford C6 three-speed automatic',
+  g3_steps=[
+   ('The gearbox too, <em>down to the last plate.</em>', 'A Ford C6: three speeds, a one-piece cast aluminium case, built for big V8s. Scroll and it comes apart.'),
+   ('First <em>the converter and the pan.</em>', 'The torque converter comes out first. Then the pan, the filter and the valve body with all its passages.'),
+   ('Three clutches, one band, <em>two planetary sets.</em>', 'Every friction plate, every piston and every bushing is checked. Whatever is worn gets replaced.'),
+   ('And <em>back into the case.</em>', 'With clearances measured and new seals, the gearbox is closed up and goes back on the car.'),
   ],
   p3t='We publish photos from the workshop as the work moves forward. You will find them here, grouped by project, from the blasted shell to the last stitch.',
  ),
@@ -516,6 +530,7 @@ def index(t):
 </section>
 
 {engine(t)}
+{gearbox(t)}
 
 <section class="work" id="proiecte" aria-labelledby="workTitle">
   <div class="wrap">
@@ -587,6 +602,25 @@ def engine(t):
     {fallback}
     <div class="engine-copy wrap">
       <p class="eyebrow">{t['e3_eyebrow']}</p>
+      <div class="engine-steps">{steps}</div>
+    </div>
+    <p class="engine-status" role="status">{t['e3_loading']}</p>
+    <p class="engine-note" aria-hidden="true">{t['e3_note']}</p>
+    <div class="engine-progress" aria-hidden="true"><i></i></div>
+  </div>
+</section>'''
+
+
+def gearbox(t):
+    steps = ''
+    for i, (h, p) in enumerate(t['g3_steps']):
+        tag = 'h2 id="gearTitle"' if i == 0 else 'h3'
+        steps += f'<div class="engine-step{" is-on" if i == 0 else ""}"><{tag}>{h}</{tag.split()[0]}><p>{p}</p></div>'
+    return f'''<section class="engine" id="cutie" aria-labelledby="gearTitle" data-full="{ver('models/c6.gz.bin')}" data-small="{ver('models/c6m.gz.bin')}" data-k="1" data-yaw="-0.60,-0.22,0.22" data-pitch="0.26,0.06" data-fit="0.90,0.78" data-lead="1.45" data-tall="1.95,0.25,0.30,1.04,1.12">
+  <div class="engine-stage">
+    <canvas class="engine-canvas" aria-hidden="true"></canvas>
+    <div class="engine-copy wrap">
+      <p class="eyebrow">{t['g3_eyebrow']}</p>
       <div class="engine-steps">{steps}</div>
     </div>
     <p class="engine-status" role="status">{t['e3_loading']}</p>
@@ -750,7 +784,7 @@ def configurator(t):
 <body class="cfg-page">
 {nav(t, solid=True, sub=True, langs=langs, current='cfg')}
 <main id="continut">
-<div class="cfg" id="cfg" data-upgrades="{ver('cfg/upgrades.js')}" data-model="{ver('cfg/model.json')}" data-masina="{ver('cfg/masina.json')}">
+<div class="cfg" id="cfg" data-upgrades="{ver('cfg/upgrades.js')}" data-piese="{ver('cfg/piese.js')}" data-model="{ver('cfg/model.json')}" data-masina="{ver('cfg/masina.json')}">
   <section id="stage" aria-label="{t['cfg_title']}">
     <div class="cfg-head"><img src="cfg/logo.svg" alt="Saba Oldtimers" width="190" height="99"><h1 id="t-titlu">{t['cfg_h']}</h1><p id="t-sub">{t['cfg_sub']}</p></div>
     <div id="load" role="status"><span id="t-incarc">{t['cfg_load']}</span> <span id="pct"></span><i><b id="bar"></b></i><noscript>{t['cfg_nojs']}</noscript></div>

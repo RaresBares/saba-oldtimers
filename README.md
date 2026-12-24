@@ -56,6 +56,7 @@ Mustang decapotabil roșu care nu a putut fi legat de niciun proiect.
 Gruparea pe proiecte s-a făcut după textul postărilor și după aspectul mașinilor. Unde postarea nu avea text,
 atribuirea este o deducție. În special:
 
+- Explicațiile tehnice de la diferențial, aprindere și injecție din configurator (`public/cfg/upgrades.js`) și textele de la cutia C6.
 - **Ford Mustang Coupé 1967 (negru):** s-a presupus că mașina albastră dezechipată în noiembrie 2025 este cea
   devenită neagră în 2026.
 - **Ford Mustang Mach 1 1969:** toate exemplarele sunt pe o singură pagină, fiindcă nu se pot deosebi sigur din fotografii.
@@ -86,6 +87,17 @@ reasamblează pe măsură ce vizitatorul derulează pagina.
   modelul apare asamblat, fără animație.
 - Textele din secțiune sunt în `tools/build.py`, la `e3_steps`.
 
+## Cutia automată Ford C6 de pe prima pagină
+
+A doua secțiune 3D folosește același `public/js/engine.js` (setările sunt în atributele `data-…` ale secțiunii, funcția
+`gearbox` din `tools/build.py`). Modelul nu vine dintr-un fișier CAD: `tools/c6.mjs` îl construiește din cod, după
+arhitectura cutiei. Cotele sunt aproximative, deci este o ilustrație, nu un releveu. Regenerare:
+
+```
+node tools/c6.mjs public/models/c6.gz.bin 1
+node tools/c6.mjs public/models/c6m.gz.bin 0.55
+```
+
 ## Configuratorul 3D
 
 Pagini: `public/configurator.html` (RO) și `public/configurator-en.html` (EN), generate de `tools/build.py` (funcția `configurator`).
@@ -96,6 +108,7 @@ Pagini: `public/configurator.html` (RO) și `public/configurator-en.html` (EN), 
 | `public/cfg/upgrades.js` | Upgrade-uri, camere, culori și texte |
 | `public/cfg/masina.json`, `model.json` | Modelul 3D (GLB în Base64) și datele celor 1257 de piese |
 | `public/cfg/lib/`, `fonts/` | three.js r180, Lobster și Barlow, cu licențele lor |
+| `public/cfg/piese.js` | Piesele construite din cod: diferențial (deschis, LSD, blocant), aprindere (platină, magnetic, electronic), injecție monopunct. Explicațiile lor sunt în `upgrades.js`, câmpul `d` |
 | `public/css/configurator.css` | Aspectul, izolat sub `.cfg` |
 
 Diferențe față de pachetul original:

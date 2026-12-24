@@ -1,8 +1,12 @@
 'use strict';
-// Scroll-gesteuerte Explosionsansicht des V8-Modells. Eigener kleiner WebGL2-Renderer, keine Fremdbibliothek.
-(() => {
-  const sec = document.querySelector('.engine');
-  if (!sec) return;
+// Scroll-gesteuerte Explosionsansichten (V8-Motor, C6-Getriebe). Eigener kleiner WebGL2-Renderer, keine Fremdbibliothek.
+const setup = (sec) => {
+  // Je Abschnitt einstellbar: data-k (Explosionsweite), data-yaw "Start,Explosion,Drift", data-pitch "Start,Explosion",
+  // data-fit "zusammengebaut,explodiert", data-tall "Yaw,Yaw-Explosion,Pitch,Fit explodiert,Fit zusammengebaut" (auf schmalen Schirmen steht die Wellenachse senkrecht)
+  const nums = (v, d) => (v ? v.split(',').map(Number) : d);
+  const K = Number(sec.dataset.k || 1.30);
+  const YAW = nums(sec.dataset.yaw, [-0.62, -0.36, 0.22]), PITCH = nums(sec.dataset.pitch, [0.30, -0.06]), FIT = nums(sec.dataset.fit, [0.80, 0.90]);
+  const TALL = nums(sec.dataset.tall, null), LEAD = Number(sec.dataset.lead || 1);   // data-lead > 1: Kamera weicht früher zurück als die Teile
   const stage = sec.querySelector('.engine-stage');
   const canvas = sec.querySelector('.engine-canvas');
   const steps = [...sec.querySelectorAll('.engine-step')];
@@ -33,9 +37,11 @@
     ['#474b53', 0.36, 1.0, 0.04, 0.0],   // 13 Federstahl
     ['#989ca4', 0.34, 1.0, 0.06, 0.0],   // 14 verzinkte Schrauben
     ['#cdd0d5', 0.30, 1.0, 0.08, 0.0],   // 15 Kolben, Aluminium bearbeitet
+    ['#6b4a2e', 0.92, 0.0, 0.55, 0.0],   // 16 Reibbelag
+    ['#c6cacf', 0.52, 1.0, 0.13, 0.0, 0.10],   // 17 Aluminiumguss, große glatte Flächen (Getriebegehäuse)
   ];
   const lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-  const matA = new Float32Array(64), matB = new Float32Array(64);
+  const matA = new Float32Array(80), matB = new Float32Array(80);
   MATS.forEach(([hex, rough, metal, bump, coat, macro], i) => {
     const v = parseInt(hex.slice(1), 16);
     matA.set([lin(((v >> 16) & 255) / 255), lin(((v >> 8) & 255) / 255), lin((v & 255) / 255), rough], i * 4);
@@ -77,8 +83,9 @@ precision highp float;
 in vec3 vPos; in vec3 vObj; in vec3 vN; in float vAO;
 flat in float vMat; flat in float vRand;
 uniform vec3 uCam;
-uniform vec4 uMatA[16];
-uniform vec4 uMatB[16];
+uniform vec4 uMatA[20];
+uniform vec4 uMatB[20];
+uniform mat3 uRot;
 out vec4 frag;
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
@@ -141,10 +148,10 @@ void main(){
   vec3 F = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - NdV, 5.0);
   float occ = mix(0.10, 1.0, ao * ao);
   float sOcc = clamp(pow(NdV + ao, exp2(-16.0 * rough - 1.0)) - 1.0 + ao, 0.0, 1.0);
-  vec3 col = irradiance(N) * base * (1.0 - metal) * occ;
-  col += env(reflect(-V, N), rough) * F * sOcc;
+  vec3 col = irradiance(uRot * N) * base * (1.0 - metal) * occ;
+  col += env(uRot * reflect(-V, N), rough) * F * sOcc;
   float cF = 0.04 + 0.96 * pow(1.0 - clamp(dot(Ng, V), 0.0, 1.0), 5.0);
-  col += env(reflect(-V, Ng), 0.09) * cF * coat * sOcc;      // Klarlack auf lackierten Teilen
+  col += env(uRot * reflect(-V, Ng), 0.09) * cF * coat * sOcc;      // Klarlack auf lackierten Teilen
   col *= 1.02;
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);   // ACES
   frag = vec4(pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2)), 1.0);
@@ -159,7 +166,7 @@ void main(){
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
   } catch (err) { console.warn('engine: shader', err); return fail(); }
-  for (const n of ['uBody', 'uW', 'uCenter', 'uHalf', 'uVP', 'uP', 'uK', 'uShift', 'uCam', 'uMatA', 'uMatB']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uBody', 'uW', 'uCenter', 'uHalf', 'uVP', 'uP', 'uK', 'uShift', 'uCam', 'uMatA', 'uMatB', 'uRot']) U[n] = gl.getUniformLocation(prog, n);
 
   // ── Kleine Matrixhilfen (Spalten zuerst) ──
   const perspective = (fovy, aspect, near, far) => { const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
@@ -232,21 +239,25 @@ void main(){
     if (!ready) return;
     resize();
     const w = canvas.width, h = canvas.height, aspect = w / h, wide = canvas.clientWidth >= 900 && !reduce;
-    const P = explode(p), eg = ease(P);
-    const K = 1.30;                                                    // Anteil der vollen Explosionsweite
-    const yaw = -0.62 - 0.36 * eg + 0.22 * (p - 0.5), pitch = 0.30 - 0.06 * eg;
+    const P = explode(p), eg = ease(Math.min(1, P * LEAD));
+    const tall = TALL && !wide && aspect < 1;                          // Hochformat: Achse senkrecht, Vorderseite oben
+    const up = tall ? [0, -1, 0] : [0, 0, 1], a = tall ? [0, 0, -1] : [0, -1, 0], b = [1, 0, 0];
+    const yaw = tall ? TALL[0] + TALL[1] * eg + 0.18 * (p - 0.5) : YAW[0] + YAW[1] * eg + YAW[2] * (p - 0.5);
+    const pitch = tall ? TALL[2] : PITCH[0] + PITCH[1] * eg;
     const c = [0, 1, 2].map((d) => model.cA[d] + (model.cE[d] - model.cA[d]) * eg * K);
-    const R = model.rA * 0.80 + (model.rE * 0.90 - model.rA * 0.80) * eg * K;
+    const f0 = tall ? TALL[4] : FIT[0], f1 = tall ? TALL[3] : FIT[1], R = model.rA * f0 + (model.rE * f1 - model.rA * f0) * eg * K;
     const fov = 0.44; const fit = Math.min(1, aspect * (wide ? 0.62 : 0.98));
     const dist = R / Math.sin(fov / 2) / fit;
-    const eye = [c[0] + dist * Math.sin(yaw) * Math.cos(pitch), c[1] - dist * Math.cos(yaw) * Math.cos(pitch), c[2] + dist * Math.sin(pitch)];
-    const vp = mul(perspective(fov, aspect, dist * 0.08, dist * 4), lookAt(eye, c, [0, 0, 1]));
+    const cy = Math.cos(yaw) * Math.cos(pitch), sy = Math.sin(yaw) * Math.cos(pitch), sp = Math.sin(pitch);
+    const eye = [0, 1, 2].map((d) => c[d] + dist * (cy * a[d] + sy * b[d] + sp * up[d]));
+    const vp = mul(perspective(fov, aspect, dist * 0.08, dist * 4), lookAt(eye, c, up));
     gl.viewport(0, 0, w, h);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(U.uVP, false, vp);
+    gl.uniformMatrix3fv(U.uRot, false, [b[0], -a[0], up[0], b[1], -a[1], up[1], b[2], -a[2], up[2]]);   // Lichtstudio dreht mit der Kamera mit
     gl.uniform3fv(U.uCam, eye);
     gl.uniform1f(U.uP, P); gl.uniform1f(U.uK, K);
-    gl.uniform2f(U.uShift, wide ? 0.34 : 0, wide ? -0.02 : 0.20);
+    gl.uniform2f(U.uShift, wide ? 0.34 : 0, wide ? -0.02 : tall ? 0.27 : 0.20);
     gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
   }
 
@@ -271,6 +282,8 @@ void main(){
   }
   function update(now) {
     target = progress();
+    const r = sec.getBoundingClientRect();
+    if (now !== true && (r.bottom < -60 || r.top > window.innerHeight + 60)) { current = target; return; }   // außerhalb des Bildes nicht zeichnen
     if (now === true) current = target;
     if (!raf) raf = requestAnimationFrame(frame);
   }
@@ -285,4 +298,5 @@ void main(){
     io.observe(sec);
   } else load();
   setStep(0);
-})();
+};
+document.querySelectorAll('.engine').forEach(setup);

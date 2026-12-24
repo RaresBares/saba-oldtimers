@@ -119,7 +119,7 @@
       es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
       fab.classList.toggle('is-away', seen.size > 0);
     }, { threshold: 0.05 });
-    [$('.hero-cta'), $('.engine'), $('#contact'), $('.footer')].forEach((el) => el && fo.observe(el));
+    [$('.hero-cta'), ...document.querySelectorAll('.engine'), $('#contact'), $('.footer')].forEach((el) => el && fo.observe(el));
   }
 
   // ── Anfrage: bereitet eine E-Mail im Programm des Besuchers vor, es wird nichts an die Website gesendet ──

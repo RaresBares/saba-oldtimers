@@ -64,6 +64,9 @@
 .cfg .up[aria-pressed=true] .sw::after { transform: translateX(24px); background: var(--on); }
 .cfg .opt { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 6px 10px; }
 .cfg #paint { padding: 0; }
+.cfg .why { padding: 0 6px 12px; font-size: 14.5px; line-height: 1.45; color: var(--soft); }
+.cfg .why p { margin: 0 0 6px; }
+.cfg .why b { color: var(--sun); font-weight: 600; }
 .cfg .opt button { font-size: 14px; padding: 0 13px; }
 .cfg .opt .c { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
 .cfg .c i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #fff6; }
