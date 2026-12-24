@@ -8,7 +8,7 @@ import hashlib, html, json, os, re
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 BASE = 'https://raresbares.github.io/saba-oldtimers/'  # bei eigener Domain hier anpassen
-TEL, TEL_SHOW, MAIL = '+40771702956', '0771 702 956', 'sabaoldtimers@gmail.com'
+TEL, TEL_SHOW, MAIL = '+40771702956', '+40 771 702 956', 'sabaoldtimers@gmail.com'
 FB, IG = 'https://www.facebook.com/ROSAUTO/', 'https://www.instagram.com/saba_oldtimers'
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
        "font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'")
@@ -70,7 +70,7 @@ T = {
   fm_msg_ph='Starea mașinii, ce s-a lucrat deja, ce vă doriți la final…',
   fm_opts=['Restaurare completă', 'Sablare', 'Caroserie', 'Vopsitorie', 'Tapițerie', 'Mecanică', 'Altceva'],
   fm_send='Pregătește e-mailul', fm_subject='Cerere de evaluare',
-  fm_ok='S-a deschis programul de e-mail cu mesajul pregătit. Dacă nu s-a deschis nimic, scrieți-ne la sabaoldtimers@gmail.com sau sunați la 0771 702 956.',
+  fm_ok='S-a deschis programul de e-mail cu mesajul pregătit. Dacă nu s-a deschis nimic, scrieți-ne la sabaoldtimers@gmail.com sau sunați la +40 771 702 956.',
   fm_hint='Formularul nu trimite nimic către site: mesajul pleacă din propriul dumneavoastră e-mail.',
   t_eyebrow='Confidențialitate și securitate', t_h='Un site care <em>nu vă urmărește.</em>',
   trust=['Fără cookie-uri, fără reclame, fără instrumente de analiză.', 'Niciun fișier încărcat de la terți: fonturile, imaginile și scripturile vin de pe acest site.',
