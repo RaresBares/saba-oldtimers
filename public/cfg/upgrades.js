@@ -1,6 +1,10 @@
 // Lista de upgrade-uri. Pentru unul nou: adaugă un obiect aici și piesele lui în model.json (câmpul "u").
 // Câmpuri opționale: "seturi" leagă piese din mașină de o variantă, "vezi" = carcase făcute transparente cât se lucrează, "cam1" = camera pentru faza a doua, "tot" = varianta pusă de „Montează tot”.
 // tip: "piese" = scoate piesele de bază și montează setul nou; "variante" = câteva modele din care alegi; "aspect" = schimbă doar materialul.
+// Tot ce ține de arcul lamelar și pleacă odată cu el când se montează un kit cu brațe (bolțul din față rămâne: acolo se prinde brațul de jos)
+const FOI = ['st', 'dr'].flatMap(s => [`sasiu_arc_lamelar_${s}`, `sasiu_bucsa_arc_${s}_0`, `sasiu_bucsa_arc_${s}_1`, `sasiu_cercel_arc_${s}`, `sasiu_placa_arc_${s}`, `sasiu_bolt_arc_${s}_1`, `sasiu_bolt_arc_${s}_2`, ...[0, 1, 2, 3].map(i => `sasiu_pi_brida_${s}_${i}`)]).concat([0, 1, 2, 3].map(i => `sasiu_brida_${i}`));
+// Evacuarea și rezervorul acoperă puntea: se văd prin ele cât se lucrează în spate
+const PESTE_PUNTE = ['st', 'dr'].flatMap(s => ['sasiu_toba_', 'sasiu_teava_spate_', 'sasiu_suport_esap_', 'nou_toba_175_', 'nou_teava_spate_175_', 'nou_suport_esapament_175_', 'nou_toba_250_', 'nou_teava_spate_250_', 'nou_suport_esapament_250_', 'sasiu_chinga_'].map(n => n + s)).concat('sasiu_rezervor', 'sasiu_traversa_rezervor');
 export const UPGRADES = [
   { id: 'frane', tip: 'piese', raze: true, cam: { t: [-0.75, 0.33, 1.4], az: -62, el: 14, d: 2.1 },
     ro: ['Frâne pe disc', 'Tamburii ies, discurile și etrierele intră', 'Discul stă în aer și se răcește mai repede decât tamburul închis. Pedala rămâne mai constantă la coborâri lungi și după treceri prin apă.'],
@@ -14,10 +18,20 @@ export const UPGRADES = [
     ro: ['Servodirecție', 'Pompă, supapă și cilindru hidraulic', 'O pompă antrenată de curea ajută la virare. Se simte cel mai mult la parcare și la viteze mici.'],
     de: ['Servolenkung', 'Pumpe, Ventil und Hydraulikzylinder', 'Eine vom Riemen getriebene Pumpe hilft beim Lenken. Am meisten merkst du es beim Einparken und langsam Fahren.'],
     en: ['Power steering', 'Pump, valve and hydraulic cylinder', 'A belt-driven pump helps you turn the wheel. You notice it most when parking and at low speed.'] },
-  { id: 'suspensie', tip: 'piese', raze: true, cam: { t: [0, 0.4, 0], az: -48, el: 10, d: 5.2 },
-    ro: ['Suspensie sport', 'Arcuri, amortizoare și bare mai ferme', 'Arcuri mai scurte, amortizoare cu gaz și bare stabilizatoare mai groase. Caroseria se înclină mai puțin în viraje.'],
-    de: ['Sportfahrwerk', 'Straffere Federn, Dämpfer und Stabis', 'Kürzere Federn, Gasdruckdämpfer und dickere Stabilisatoren. Die Karosserie neigt sich in Kurven weniger.'],
-    en: ['Sport suspension', 'Firmer springs, dampers and bars', 'Shorter springs, gas dampers and thicker anti-roll bars, so the body leans less in corners.'] },
+  { id: 'suspensie', tip: 'piese', raze: true, cam: { t: [0, 0.34, 1.4], az: -34, el: 10, d: 2.9 },
+    ro: ['Suspensie sport față', 'Arcuri mai scurte și amortizoare cu gaz', 'Arcurile mai tari și amortizoarele cu gaz lasă botul să se scufunde mai puțin la frânare și să se așeze mai repede după denivelări. Mersul devine ceva mai ferm.'],
+    de: ['Sportfahrwerk vorne', 'Kürzere Federn und Gasdruckdämpfer', 'Straffere Federn und Gasdruckdämpfer: Der Bug taucht beim Bremsen weniger ein und beruhigt sich nach Bodenwellen schneller.'],
+    en: ['Sport front suspension', 'Shorter springs and gas dampers', 'Firmer springs and gas dampers keep the nose from diving under braking and settle it sooner after bumps. The ride gets a little firmer.'] },
+  { id: 'barafata', tip: 'variante', tot: 'sport', raze: true, cam: { t: [0, 0.3, 1.62], az: 26, el: 16, d: 2.0 },
+    ro: ['Bară antiruliu față', 'De serie sau sport, mai groasă', ''],
+    en: ['Front anti-roll bar', 'Stock or thicker sport bar', ''] },
+  { id: 'baraspate', tip: 'variante', tot: 'sport', raze: true, cam: { t: [0, 0.34, -1.5], az: -152, el: 32, d: 2.3 }, vezi: PESTE_PUNTE,
+    ro: ['Bară antiruliu spate', 'Se adaugă pe punte', ''],
+    en: ['Rear anti-roll bar', 'Added to the axle', ''] },
+  { id: 'spate', tip: 'variante', tot: 'link4', raze: true, dir: [0, 0, -1], cam: { t: [0, 0.34, -1.2], az: -146, el: 40, d: 2.9 }, vezi: PESTE_PUNTE,
+    seturi: { baza: FOI, lame: [...FOI.filter(n => !n.startsWith('sasiu_arc_lamelar')), 'sus_lame_st', 'sus_lame_dr'] },
+    ro: ['Suspensie spate', 'Arcuri lamelare sau kit cu brațe', ''],
+    en: ['Rear suspension', 'Leaf springs or a link kit', ''] },
   { id: 'clima', tip: 'piese', raze: true, capota: true, cam: { t: [0, 0.65, 1.35], az: 32, el: 24, d: 3.4 },
     ro: ['Aer condiționat', 'Compresor, condensator și carcasa de sub bord', 'Compresorul se prinde pe motor, condensatorul în fața radiatorului, iar evaporatorul într-o carcasă sub bord, împreună cu încălzirea.'],
     de: ['Klimaanlage', 'Kompressor, Kondensator und Gehäuse unterm Armaturenbrett', 'Der Kompressor sitzt am Motor, der Kondensator vor dem Kühler und der Verdampfer mit der Heizung in einem Gehäuse unter dem Armaturenbrett.'],
@@ -39,6 +53,12 @@ export const UPGRADES = [
     ro: ['Filtru de aer sport', 'Element deschis, capac din aluminiu', 'Aerul intră de jur împrejur, nu doar printr-un gât. Se aude mai tare aspirația, iar filtrul se schimbă ușor.'],
     de: ['Sportluftfilter', 'Offenes Element, Aluminiumdeckel', 'Die Luft strömt rundum ein statt nur durch einen Stutzen. Das Ansauggeräusch wird kerniger, der Filter ist schnell gewechselt.'],
     en: ['Sport air filter', 'Open element, aluminium lid', 'Air comes in all the way round instead of through one snout. The intake sounds louder and the element is quick to change.'] },
+  { id: 'shaker', tip: 'variante', tot: 'nou', inchis: true, cam: { t: [0, 0.96, 0.98], az: 32, el: 21, d: 2.35 },
+    ro: ['Shaker prin capotă', 'Priză de aer prinsă de filtru', ''],
+    en: ['Shaker hood scoop', 'Air scoop fixed to the air cleaner', ''] },
+  { id: 'eleron', tip: 'variante', tot: 'negru', dir: [0, 0.35, 1], cam: { t: [0, 0.86, -1.8], az: -148, el: 17, d: 3.5 },
+    ro: ['Eleron pe portbagaj', 'Pe două picioare, ca în 1969', ''],
+    en: ['Boot spoiler', 'On two pedestals, 1969 style', ''] },
   { id: 'evacuare', tip: 'variante', raze: true, cam: { t: [0, 0.3, -0.5], az: -40, el: -12, d: 5.0 },
     ro: ['Evacuare', 'Țeavă de 2 sau 2½ inch', 'Țeava mai groasă lasă gazele să iasă mai ușor și sună mai adânc. Diferența de grosime se vede cel mai bine de dedesubt.'],
     de: ['Auspuff', 'Rohr mit 2 oder 2½ Zoll', 'Das dickere Rohr lässt die Abgase leichter raus und klingt tiefer. Den Unterschied siehst du am besten von unten.'],
@@ -120,6 +140,60 @@ export const INJECTIE = [
   { id: 'mono', ro: 'Injecție monopunct', en: 'Single-point injection', cam1: { t: [0.36, 0.5, -1.75], az: 128, el: 30, d: 1.5 }, d: {
     ro: ['Corpul cu injectoare se prinde în locul carburatorului, iar un calculator dozează benzina după sonda lambda.', 'Pornește la rece fără șoc, ține ralantiul stabil și răspunde curat la accelerație. Amestecul se corectează singur la munte sau pe căldură, iar consumul scade de obicei.', 'Are nevoie de pompă electrică lângă rezervor, conducte pentru presiune, sondă lambda în evacuare și o instalație electrică în stare bună.'],
     en: ['The injector body bolts on in place of the carburettor, and a computer meters the fuel using an oxygen sensor.', 'It starts cold without a choke, holds a steady idle and answers the throttle cleanly. The mixture corrects itself in the mountains or in the heat, and consumption usually drops.', 'It needs an electric pump near the tank, lines rated for pressure, an oxygen sensor in the exhaust and wiring in good order.'] } }
+];
+
+export const BARA_FATA = [
+  { id: 'baza', ro: 'Serie, 18 mm', en: 'Stock, 18 mm', d: {
+    ro: ['O bară subțire leagă roțile din față. Când mașina se înclină în viraj, bara se răsucește și o ține parțial dreaptă.', '', 'Confortabilă, dar botul se lasă mult pe exterior la un viraj mai rapid.'],
+    en: ['A thin bar links the front wheels. When the car leans in a corner the bar twists and holds it partly upright.', '', 'Comfortable, but the nose leans a lot in a faster corner.'] } },
+  { id: 'sport', ro: 'Sport, 28 mm', en: 'Sport, 28 mm', d: {
+    ro: ['Bară de 28 mm (1⅛ inch) cu bucșe mai tari, în aceleași locuri de prindere.', 'Caroseria se înclină mai puțin, iar volanul răspunde mai prompt. Este una dintre cele mai simple îmbunătățiri de ținută la un Mustang clasic.', 'Singură, trage mașina spre subvirare: botul tinde să iasă în afara virajului. Se echilibrează cu bara din spate.'],
+    en: ['A 28 mm (1⅛ inch) bar with firmer bushings on the same mounting points.', 'The body leans less and the steering answers sooner. It is one of the simplest handling upgrades for a classic Mustang.', 'On its own it pushes the car towards understeer: the nose tends to run wide. A rear bar balances it.'] } }
+];
+
+export const BARA_SPATE = [
+  { id: 'baza', ro: 'Fără bară', en: 'No bar', d: {
+    ro: ['Doar arcurile țin spatele drept în viraj.', '', 'Spatele se înclină mai mult, mai ales după ce fața a primit o bară groasă.'],
+    en: ['Only the springs hold the rear upright in a corner.', '', 'The rear leans more, above all once the front has a thick bar.'] } },
+  { id: 'sport', ro: 'Sport, 19 mm', en: 'Sport, 19 mm', d: {
+    ro: ['Bară de 19 mm (¾ inch) prinsă pe punte și legată cu două bielete de lonjeroane.', 'Spatele se înclină mai puțin și mașina intră mai ușor în viraj, fără să alunece botul în afară.', 'O bară prea tare pentru restul mașinii face spatele să derapeze, mai ales pe ud. Se alege împreună cu bara din față.'],
+    en: ['A 19 mm (¾ inch) bar on the axle, tied to the frame rails by two links.', 'The rear leans less and the car turns in more willingly, without the nose washing wide.', 'A bar that is too stiff for the rest of the car makes the rear slide, above all in the wet. Choose it together with the front bar.'] } }
+];
+
+export const SPATE = [
+  { id: 'baza', ro: 'Lamelară, de serie', en: 'Leaf, stock', d: {
+    ro: ['Două pachete de foi de oțel țin mașina și ghidează puntea în același timp. Simplu, solid și fidel epocii.', '', 'La accelerare puternică foile se răsucesc și puntea sare, iar în viraj se deplasează puțin lateral.'],
+    en: ['Two packs of steel leaves carry the car and locate the axle at the same time. Simple, sturdy and true to the period.', '', 'Under hard acceleration the leaves twist and the axle hops, and in corners it shifts slightly sideways.'] } },
+  { id: 'lame', ro: 'Lamelară, sport', en: 'Leaf, sport', d: {
+    ro: ['Foi mai tari și amortizoare cu gaz, prinse exact în locurile originale.', 'Spatele se lasă mai puțin la accelerare și stă mai liniștit în viraj. Se poate reveni oricând la original.', 'Mersul e mai ferm, iar puntea este ghidată tot de foi, deci limitele lor rămân.'],
+    en: ['Firmer leaves and gas dampers, fitted exactly where the originals were.', 'The rear squats less under power and stays calmer in corners. You can go back to stock at any time.', 'The ride is firmer, and the leaves still locate the axle, so their limits remain.'] } },
+  { id: 'link4', ro: 'Kit cu patru brațe', en: 'Four-link kit', d: {
+    ro: ['Arcurile lamelare pleacă. Două brațe jos și două brațe în V sus ghidează puntea, iar greutatea stă pe amortizoare cu arc elicoidal.', 'Puntea nu se mai răsucește la accelerare, deci roțile trag mai bine. Înălțimea și amortizarea se reglează separat, iar mersul poate fi și mai confortabil, și mai precis.', 'Modifică mașina: traversă nouă și, la multe kituri, urechi sudate pe punte. Verifică înainte omologarea și păstrează piesele originale.'],
+    en: ['The leaf springs go. Two lower arms and two upper arms in a V locate the axle, and the weight rests on coil-over dampers.', 'The axle no longer twists under power, so the wheels grip better. Ride height and damping adjust separately, and the car can be both more comfortable and more precise.', 'It modifies the car: a new crossmember and, with many kits, brackets welded to the axle. Check road approval first and keep the original parts.'] } },
+  { id: 'brat', ro: 'Braț de cuplu + Panhard', en: 'Torque arm + Panhard', d: {
+    ro: ['Un braț lung, paralel cu cardanul, preia răsucirea punții. Bara Panhard o ține pe mijloc, iar brațele de jos duc forța la caroserie.', 'Tracțiune foarte bună la ieșirea din viraj și frânare stabilă. Potrivit pentru cine conduce sportiv sau merge pe circuit.', 'Cel mai amplu montaj dintre toate: traversă sub mașină, suport pe punte și reglaj fin. Verifică înainte garda la sol, evacuarea și omologarea.'],
+    en: ['One long arm beside the propshaft takes the axle twist. A Panhard bar keeps the axle centred and the lower arms carry the drive to the body.', 'Very good traction out of corners and stable braking. Suits spirited driving or track days.', 'The most involved fit of all: a crossmember under the car, a bracket on the axle and careful set-up. Check ground clearance, exhaust and road approval first.'] } }
+];
+
+export const SHAKER = [
+  { id: 'baza', ro: 'Capotă plină', en: 'Plain bonnet', d: {
+    ro: ['Capota rămâne întreagă, iar filtrul trage aerul cald din compartimentul motorului.', '', 'Aerul cald este mai rar, deci motorul primește puțin mai puțin oxigen.'],
+    en: ['The bonnet stays whole and the filter draws warm air from the engine bay.', '', 'Warm air is thinner, so the engine gets slightly less oxygen.'] } },
+  { id: 'nou', ro: 'Shaker', en: 'Shaker', d: {
+    ro: ['Priza de aer stă pe filtru, nu pe capotă, și iese printr-un decupaj. Tremură odată cu motorul, de aici și numele. A apărut pe Mustangul din 1969 cu motor 428 Cobra Jet.', 'Motorul poate trage aer mai rece din exterior, iar mașina capătă imaginea cea mai recognoscibilă din epoca muscle car.', 'Capota se taie definitiv. Pune o capotă de schimb și păstreaz-o pe cea originală. Garnitura din jur trebuie să fie bună, altfel intră apă.'],
+    en: ['The scoop sits on the air cleaner, not on the bonnet, and pokes through a cut-out. It shakes with the engine, hence the name. It first appeared on the 1969 Mustang with the 428 Cobra Jet.', 'The engine can draw cooler air from outside, and the car gets the most recognisable look of the muscle car era.', 'The bonnet is cut for good. Use a spare one and keep the original. The seal around the scoop has to be sound or water gets in.'] } }
+];
+
+export const ELERON = [
+  { id: 'baza', ro: 'Fără', en: 'None', d: {
+    ro: ['Linia portbagajului rămâne curată, ca la versiunile de bază.', '', ''],
+    en: ['The boot line stays clean, as on the base versions.', '', ''] } },
+  { id: 'negru', ro: 'Negru mat', en: 'Matt black', d: {
+    ro: ['Eleron pe două picioare, în stilul Boss 302 și Mach 1 din 1969–1970.', 'Dă spatelui un aspect sportiv. La viteză mare poate ajuta puțin stabilitatea.', 'Pe drum obișnuit contează mai ales ca stil. Se dau găuri în capacul portbagajului, care trebuie protejate contra ruginii.'],
+    en: ['A spoiler on two pedestals in the style of the 1969–1970 Boss 302 and Mach 1.', 'It gives the rear a sporty look. At high speed it may help stability a little.', 'On ordinary roads it is mostly about style. It needs holes in the boot lid, which must be protected against rust.'] } },
+  { id: 'culoare', ro: 'Culoarea mașinii', en: 'Body colour', d: {
+    ro: ['Același eleron, vopsit odată cu mașina. Schimbă culoarea și îl vezi imediat.', 'Aspect mai discret, ca și cum ar fi venit așa din fabrică.', 'Se vopsește odată cu portbagajul, ca nuanța să fie identică.'],
+    en: ['The same spoiler, painted with the car. Change the colour and it follows.', 'A quieter look, as if it had left the factory that way.', 'Paint it together with the boot lid so the shade matches.'] } }
 ];
 
 export const SCAUNE = [

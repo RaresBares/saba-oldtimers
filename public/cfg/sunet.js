@@ -27,5 +27,7 @@ export function asezare(m = .6) { const o = nou(.45); clac(o, 0, .4, m * .7); cl
 export function comutator() { const o = nou(.16); tic(o, 0, .7, .6); clac(o, .001, .25, .05); tic(o, .045, .35, .75); return gata(o, .5); }
 // Desfacere: clichet rapid, tot mai liber
 export function desfacere(dur = .45) { const o = nou(dur + .12); clac(o, 0, .3, .15); for (let t = .05; t < dur; t += .034 + .022 * (t / dur) + rnd(0, .004)) tic(o, t, .5 - .22 * (t / dur), .9 + .12 * (t / dur)); return gata(o, .55); }
+// Tabla cedează: pocnituri tot mai dese, apoi se desprinde
+export function rupere() { const o = nou(1.15); for (let t = 0, g = .11; t < .58; t += g * rnd(.7, 1.2), g = Math.max(.022, g * .82)) { const f = rnd(620, 1500), a = .16 + .3 * t; for (const r of [1, 1.62, 2.41, 3.3]) mod(o, t, f * r, a * .3 / r, .009 / r + .004); atingere(o, t, a, .0022); } clac(o, .62, 1, .8); atingere(o, .62, .5, .05, .25); for (let k = 0; k < 7; k++) tic(o, .72 + k * .045 + rnd(0, .02), .22 - .025 * k, rnd(.55, .9)); return gata(o); }
 // Ecoul scurt al halei; ConvolverNode cere exact frecvența dispozitivului (44,1 sau 48 kHz), de aceea vine ca parametru
 export function hala(SR) { const n = Math.floor(.5 * SR), L = [new Float32Array(n), new Float32Array(n)]; for (const c of L) { let y = 0; for (let i = 0; i < n; i++) { const t = i / SR; y += .34 * (Math.random() * 2 - 1 - y); c[i] = y * Math.exp(-t / .085) * Math.min(1, t / .006); } for (const t of [.011, .019, .031, .047]) c[Math.floor(t * rnd(.93, 1.07) * SR)] += .5 * Math.exp(-t / .05); } return L; }

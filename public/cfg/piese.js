@@ -30,7 +30,13 @@ const arc = (R, r, z0, z1, t) => { const p = []; for (let i = 0; i <= t * 12; i+
 // Orientează axa +Z a geometriei pe direcția dată, rotește în jurul ei, apoi mută
 const pune = (g, dir, poz = [0, 0, 0], rot = 0) => { if (rot) g.rotateZ(rot); return g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, V(...dir).normalize())).translate(...poz); };
 
-export function piese() {
+// Decupajul din capotă pentru shaker (dreptunghi rotunjit, în mm): centru y, jumătăți, raza colțului. Îl folosește și app.js
+export const GOL = { y: -958, a: 206, b: 160, r: 58 };
+// Conturul decupajului micșorat cu d, ca listă de puncte [x, y]
+const contur = (d, n = 16) => { const P = [], r = Math.max(6, GOL.r - d), a = GOL.a - d - r, b = GOL.b - d - r; for (const [sx, sy, q] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let i = 0; i <= n; i++) { const w = (q + i / n) * Math.PI / 2; P.push([sx * a + r * Math.cos(w), GOL.y + sy * b + r * Math.sin(w)]); } return P; };
+
+// zc(x, y) = înălțimea capotei, zp(x, y) = înălțimea portbagajului, măsurate pe model
+export function piese(zc, zp) {
   const out = [];
   // nod(nume, grupă, seturi, text, [[material, geometrie], …], fază)
   const nod = (nume, g, u, t, L, p = 0) => {
@@ -114,6 +120,62 @@ export function piese() {
     L.push([pl, perna(A, 425, 520, () => [0, 34, 118, 20], 40, 2.6)]);                                             // sprijinul umerilor
     L.push([pl, perna(A, 562, 700, () => [0, 14, 128, 42], 46, 2.8)], [tx, plisat(A, 588, 676, 92, 52, 4)]);        // tetiera
     nod(n, 'interior', [], 'Scaun sport cu margini înalte și tetieră', L);
+  }
+  // ── Suspensie spate. Puntea: axa x prin (y 1400, z 330) ──
+  const R = 'spate:', L4 = [R + 'link4', R + 'brat'], rosuM = 'metal|#b3261e', tub = (a, b, r, n = 20) => { const A = V(...a), B = V(...b), l = A.distanceTo(B); return pune(cil(r, 0, l, n), B.clone().sub(A).toArray(), a); };
+  const ochi = (p, r0, r1, w, ax = X) => pune(inel(r0, r1, -w / 2, w / 2, 32), ax, p);
+  // Placă din poligon în planul (y, z), groasă g, la x
+  const placaYZ = (P, x, g) => { const s = new THREE.Shape(P.map(q => new THREE.Vector2(q[0], q[1]))); return new THREE.ExtrudeGeometry(s, { depth: g, bevelEnabled: false }).applyMatrix4(new THREE.Matrix4().set(0, 0, 1, x - g / 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)); };
+  // Braț cu capete sferice: țeavă, contrapiulițe, ochiuri și bucșe
+  const brat = (a, b, r, ax = X) => { const A = V(...a), B = V(...b), u = B.clone().sub(A).normalize(), la = (P, k) => P.clone().addScaledVector(u, k).toArray();
+    return [[rosuM, tub(la(A, 44), la(B, -44), r, 28)], ...[[A, 1], [B, -1]].flatMap(([P, s]) => [[M.otel, tub(la(P, s * 16), la(P, s * 46), 8)], [M.otel, pune(cil(14, 0, 9, 6), u.clone().multiplyScalar(s).toArray(), la(P, s * 34))], [M.otel, ochi(P.toArray(), 9, 20, 18, ax)], [M.negru, ochi(P.toArray(), 5, 10, 26, ax)], [M.otel, pune(cil(5.5, -24, 24, 6), ax, P.toArray())]])]; };
+  for (const [n, s] of [['st', 1], ['dr', -1]]) {
+    // Arc lamelar sport: cinci foi, una sub alta
+    const foi = [], zf = y => 281 + (y - 1400) ** 2 * (y < 1400 ? 4.9e-5 : 9e-5);
+    [[794, 2046], [905, 1905], [1010, 1790], [1120, 1680], [1235, 1565]].forEach(([y0, y1], k) => { const P = [], m = 46; for (let i = 0; i < m; i++) { const y = y0 + (y1 - y0) * i / (m - 1), z = zf(y) - k * 7.6, w = 31.5 * (k && (i === 0 || i === m - 1) ? .7 : 1); for (const [a, b] of [[-w, 0], [w, 0], [w, 6.6], [-w, 6.6]]) P.push(s * 560 + a, y, z + b); } foi.push([rosuM, neted(grila(P, m, 4, true).toNonIndexed(), .9)]); });
+    for (const [y, z] of [[780, 300], [2060, 320]]) foi.push([rosuM, ochi([s * 560, y, z], 15, 22, 63)]);
+    for (const y of [1080, 1720]) foi.push([M.negru, cutie(72, 26, 42, s * 560, y, zf(y) - 6)]);
+    nod('sus_lame_' + n, 'spatesus', [R + 'lame'], 'Arc lamelar sport, cinci foi mai tari', foi);
+    // Suporturi pe punte: colier, urechi pentru brațul de jos și pentru amortizor
+    const u = [[M.negru, ochi([s * 560, 1400, 330], 43, 52, 64)], [M.negru, ochi([s * 488, 1400, 330], 43, 51, 22)]];
+    for (const x of [540, 580]) u.push([M.negru, placaYZ([[1352, 345], [1448, 345], [1440, 285], [1392, 240], [1345, 240], [1340, 280]], s * x, 6)]);
+    for (const x of [470, 506]) u.push([M.negru, placaYZ([[1360, 350], [1410, 350], [1400, 285], [1362, 216], [1328, 216], [1326, 262]], s * x, 5)]);
+    nod('sus_urechi_' + n, 'spatesus', L4, 'Suporturi pe punte pentru braț și amortizor', u);
+    nod('sus_jos_' + n, 'spatesus', L4, 'Braț inferior reglabil, în locul arcului lamelar', brat([s * 560, 780, 300], [s * 560, 1366, 262], 16), 1);
+    // Amortizor cu arc elicoidal pe el
+    const a = V(s * 488, 1345, 238), b = V(s * 408, 1228, 488), dir = b.clone().sub(a), l = dir.length(), D = dir.toArray(), as = g => pune(g, D, a.toArray());
+    nod('sus_coil_' + n, 'spatesus', L4, 'Amortizor reglabil cu arc elicoidal pe el', [[rosuM, as(arc(33, 5, 70, l - 34, 7))], [M.alu, as(cil(21, 14, l * .62, 32))], [M.alu, as(inel(20, 38, 58, 66, 48))], [M.otel, as(cil(8, l * .6, l - 14, 20))], [M.alu, as(inel(8, 38, l - 32, l - 24, 48))], [M.otel, ochi(a.toArray(), 6, 15, 24)], [M.otel, ochi(b.toArray(), 6, 15, 24)], [M.otel, pune(cil(6, -26, 26, 6), X, a.toArray())], [M.otel, pune(cil(6, -30, 30, 6), X, b.toArray())]], 2);
+  }
+  // Patru brațe: cele două de sus sunt în V, prinse de o traversă nouă, și țin puntea pe mijloc
+  const tr = [[M.negru, tub([-462, 1120, 478], [462, 1120, 478], 21, 28)]]; for (const s of [1, -1]) { tr.push([M.negru, cutie(8, 84, 74, s * 462, 1120, 474)]); for (const k of [-16, 16]) tr.push([M.negru, placaYZ([[1096, 480], [1144, 480], [1152, 430], [1128, 430]], s * 250 + k, 5)]); for (const k of [-15, 15]) tr.push([M.negru, placaYZ([[1326, 380], [1392, 392], [1378, 470], [1346, 470]], s * 82 + k, 5)]); }
+  nod('sus_traversa', 'spatesus', [R + 'link4'], 'Traversă și urechi pentru brațele de sus', tr);
+  nod('sus_sus', 'spatesus', [R + 'link4'], 'Brațe superioare în V', [1, -1].flatMap(s => brat([s * 250, 1137, 444], [s * 82, 1358, 456], 14)), 1);
+  // Braț de cuplu lângă cardan și bară Panhard în spatele punții
+  const bc = [[M.negru, tub([-520, 640, 300], [520, 640, 300], 18, 28)], [M.negru, placaYZ([[1262, 226], [1350, 214], [1392, 250], [1392, 412], [1350, 446], [1262, 432]], 96, 8)]];
+  nod('sus_bc_suport', 'spatesus', [R + 'brat'], 'Traversă și placă pentru brațul de cuplu', bc);
+  const q0 = [104, 668, 312]; nod('sus_bc', 'spatesus', [R + 'brat'], 'Braț de cuplu, de la punte la mijlocul mașinii', [[rosuM, teava([[104, 1330, 424], [104, 1240, 412], [104, 960, 356], [104, 690, 316]], 13, 60, 16)], [rosuM, tub([104, 1330, 240], [104, 690, 308], 13, 24)], ...[1230, 1110, 990, 880].map(y => [rosuM, tub([104, y, 251 + (1240 - y) * .106], [104, y - 30, 408 - (1240 - y) * .2], 7)]), [M.otel, ochi(q0, 12, 26, 34)], [M.negru, ochi(q0, 5, 13, 40)], [M.negru, cutie(5, 60, 46, 126, 655, 306)], [M.negru, cutie(5, 60, 46, 82, 655, 306)]], 1);
+  nod('sus_panhard', 'spatesus', [R + 'brat'], 'Bară Panhard: ține puntea pe mijloc', [...brat([-430, 1492, 398], [452, 1492, 414], 12, [0, 1, 0]), [M.negru, placaYZ([[1384, 372], [1510, 380], [1510, 418], [1384, 392]], -430, 10)], [M.negru, cutie(12, 60, 110, 462, 1492, 448)]], 2);
+
+  // ── Shaker: tava stă pe filtrul de aer, priza trece prin decupajul din capotă ──
+  const H = 'shaker:nou', zt = 919, C0 = contur(0), bucla = (d, f) => contur(d).flatMap(([x, y]) => [x, y, f(x, y)]), fas = (...B) => grila(B.flat(), B.length, C0.length, true);
+  nod('shaker_rama', 'capota', [H], 'Rama decupajului din capotă', [['lac|#17181a', fas(bucla(-13, (x, y) => zc(x, y) + .6), bucla(-9, (x, y) => zc(x, y) + 3.2), bucla(1, (x, y) => zc(x, y) + 3.2), bucla(3, (x, y) => zc(x, y) - 8))]]);
+  const fund = []; { const s = new THREE.Shape(contur(17).map(q => new THREE.Vector2(...q))); fund.push(['mat|#101113', new THREE.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false }).translate(0, 0, zt - 3)]); }
+  nod('shaker_tava', 'shaker', [H], 'Tavă și garnitură de cauciuc, pe filtrul de aer', [...fund, ['mat|#1a1b1d', fas(bucla(19, () => zt), bucla(7, (x, y) => zc(x, y) - 6), bucla(9, (x, y) => zc(x, y) + 1.5), bucla(17, (x, y) => zc(x, y) - 3), bucla(26, () => zt))]]);
+  const yF = GOL.y - GOL.b + 24, yS = GOL.y + GOL.b - 26, sus = pe([[0, 1040], [.2, 1050], [.6, 1034], [.9, 998], [1, 976]]), lat = pe([[0, 164], [.3, 168], [1, 140]]), pr = [], nr = 40, nm = 41;
+  for (let i = 0; i < nr; i++) { const t = Math.min(1, i / (nr - 7)), k = i < nr - 6 ? 1 : Math.cos((i - nr + 7) / 6 * Math.PI / 2 * .999), y = yF + t * (yS - yF - 22) + (1 - k) * 22, w = lat(t) - 20 * (1 - k), h = (sus(t) - zt) * (.55 + .45 * k); for (let j = 0; j < nm; j++) { const q = Math.PI * j / (nm - 1), c = Math.cos(q), n = Math.sin(q); pr.push(w * Math.sign(c) * Math.abs(c) ** .42, y, zt + h * n ** .42); } }
+  const fata = new THREE.Shape(), zg = 958; for (let j = 0; j < 61; j++) { const q = Math.PI * j / 60, c = Math.cos(q), x = 164 * Math.sign(c) * Math.abs(c) ** .42, z = zt + (1040 - zt) * Math.sin(q) ** .42; fata[j ? 'lineTo' : 'moveTo'](x, z); }
+  for (const s of [1, -1]) { const h = new THREE.Path(), x0 = 9, x1 = 146, z0 = zg, z1 = 1024, r = 13, X1 = x => s * x; h.moveTo(X1(x0 + r), z0); h.lineTo(X1(x1 - r), z0); h.quadraticCurveTo(X1(x1), z0, X1(x1), z0 + r); h.lineTo(X1(x1), z1 - r); h.quadraticCurveTo(X1(x1), z1, X1(x1 - r), z1); h.lineTo(X1(x0 + r), z1); h.quadraticCurveTo(X1(x0), z1, X1(x0), z1 - r); h.lineTo(X1(x0), z0 + r); h.quadraticCurveTo(X1(x0), z0, X1(x0 + r), z0); fata.holes.push(h); }
+  const negruS = 'lac|#1c1d20';
+  nod('shaker_priza', 'shaker', [H], 'Priză de aer shaker, prinsă de motor', [[negruS, grila(pr, nr, nm, false)], [negruS, new THREE.ExtrudeGeometry(fata, { depth: 12, bevelEnabled: true, bevelSize: 2.5, bevelThickness: 3, bevelSegments: 3, curveSegments: 10 }).rotateX(Math.PI / 2).translate(0, yF + 8, 0)],
+    ...[1, -1].map(s => ['mat|#0b0b0c', cutie(140, 3, 78).rotateX(-.5).translate(s * 78, yF + 66, 988)]), ...[1, -1].map(s => ['crom|#dfe2e6', cutie(3, 96, 5).translate(s * 167.5, yF + 120, 1004)])], 1);
+
+  // ── Eleron pe două picioare, ca la Mustangul din 1969–1970 ──
+  const prof = []; for (let i = 0; i < 32; i++) { const q = i / 32 * Math.PI * 2, x = .5 - .5 * Math.cos(q), th = 23 * Math.sqrt(Math.max(0, x)) * (1 - x) ** .7 * 2.1 + 3; prof.push([x * 196, (Math.sin(q) >= 0 ? th : -th * .6) + 52 * x ** 1.8]); }
+  const aripa = () => { const P = [], n = 44; for (let i = 0; i < n; i++) { const t = i / (n - 1) * 2 - 1, e = Math.max(0, (Math.abs(t) - .8) / .2), k = i === 0 || i === n - 1 ? .02 : Math.sqrt(1 - e * e * .96), x = Math.sign(t) * (Math.abs(t) < .8 ? Math.abs(t) / .8 * 546 : 546 + 34 * Math.sin(e * Math.PI / 2)); for (const [y, z] of prof) P.push(x, 1950 + 30 * (1 - k) + y * (.72 + .28 * k), 962 + 6 * (1 - Math.abs(t) ** 2) + z * k); } return grila(P, n, prof.length, true); };
+  const picior = s => { const P = [], n = 9, m = 24; for (let i = 0; i < n; i++) { const k = i / (n - 1); for (let j = 0; j < m; j++) { const q = j / m * Math.PI * 2, c = Math.cos(q), w = Math.sin(q), y = 2034 + 14 * k + (56 - 8 * k) * Math.sign(c) * Math.abs(c) ** .8, z0 = zp(457, Math.min(2075, y)) - (y > 2075 ? (y - 2075) * .33 : 0); P.push(s * 457 + (14 - 3 * Math.sin(Math.PI * k)) * Math.sign(w) * Math.abs(w) ** .8, y, z0 + (968 - z0) * k); } } return grila(P, n, m, true); };
+  for (const [n, v0, m, txt] of [['eleron_negru', 'negru', 'lac|#1c1d20', 'Eleron negru mat'], ['eleron_culoare', 'culoare', 'vopsea|#c4c4c0', 'Eleron în culoarea mașinii']]) {
+    nod(n + '_picioare', 'portbagaj', ['eleron:' + v0], 'Picioarele eleronului, cu garnitură', [1, -1].map(s => [m, picior(s)]));
+    nod(n, 'portbagaj', ['eleron:' + v0], txt, [[m, aripa()], ...[1, -1].map(s => [M.otel, pune(cil(5, 0, 5, 6), [0, 0, 1], [s * 457, 2040, 992])])], 1);
   }
   return out;
 }

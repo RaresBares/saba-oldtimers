@@ -56,7 +56,7 @@ Mustang decapotabil roșu care nu a putut fi legat de niciun proiect.
 Gruparea pe proiecte s-a făcut după textul postărilor și după aspectul mașinilor. Unde postarea nu avea text,
 atribuirea este o deducție. În special:
 
-- Explicațiile tehnice de la diferențial, aprindere, injecție și scaune sport din configurator (`public/cfg/upgrades.js`) și textele de la cutia C6.
+- Explicațiile tehnice de la diferențial, aprindere, injecție, scaune sport, bare antiruliu, suspensie spate, shaker și eleron din configurator (`public/cfg/upgrades.js`) și textele de la cutia C6.
 - **Ford Mustang Coupé 1967 (negru):** s-a presupus că mașina albastră dezechipată în noiembrie 2025 este cea
   devenită neagră în 2026.
 - **Ford Mustang Mach 1 1969:** toate exemplarele sunt pe o singură pagină, fiindcă nu se pot deosebi sigur din fotografii.
@@ -108,7 +108,7 @@ Pagini: `public/configurator.html` (RO) și `public/configurator-en.html` (EN), 
 | `public/cfg/upgrades.js` | Upgrade-uri, camere, culori și texte |
 | `public/cfg/masina.json`, `model.json` | Modelul 3D (GLB în Base64) și datele celor 1257 de piese |
 | `public/cfg/lib/`, `fonts/` | three.js r180, Lobster și Barlow, cu licențele lor |
-| `public/cfg/piese.js` | Piesele construite din cod: diferențial (deschis, LSD, blocant), aprindere (platină, magnetic, electronic), injecție monopunct, scaune sport în stil Recaro (formă orientativă). Explicațiile lor sunt în `upgrades.js`, câmpul `d` |
+| `public/cfg/piese.js` | Piesele construite din cod: diferențial (deschis, LSD, blocant), aprindere (platină, magnetic, electronic), injecție monopunct, scaune sport în stil Recaro, suspensii spate (lamelară sport, patru brațe, braț de cuplu cu Panhard), shaker, eleron (forme orientative). Explicațiile lor sunt în `upgrades.js`, câmpul `d` |
 | `public/cfg/sunet.js` | Sunetele de montaj, calculate din cod, fără fișiere audio |
 | `public/css/configurator.css` | Aspectul, izolat sub `.cfg` |
 
@@ -117,6 +117,7 @@ Diferențe față de pachetul original:
 - importurile sunt relative, ca politica CSP să nu aibă nevoie de scripturi inline; doar pe această pagină CSP permite `wasm-unsafe-eval` (decodorul modelului);
 - o animație nouă de cameră, raze, capotă sau vopsea o oprește pe cea veche; Raze X și Capota sunt ignorate cât timp se montează ceva;
 - rotirea din prezentare depinde de timp, nu de frecvența ecranului;
+- capota are un decupaj permanent (`GOL` din `piese.js`), astupat de un petic din aceeași tablă; când se montează shakerul, peticul se sparge în cioburi (`pregatesteCapota`, `ciob`, `shaker` din `app.js`);
 - pe telefon pagina urcă la mașină când se alege un upgrade, iar derularea verticală peste scenă funcționează.
 
 `window.saba` (acces pentru teste) există doar pe `localhost`.
