@@ -51,6 +51,10 @@ export const UPGRADES = [
     ro: ['Faruri LED', 'Lumină mai albă, consum mai mic', 'Modulul LED ia locul becului clasic, în aceeași carcasă. Pe drum public are nevoie de omologare.'],
     de: ['LED-Scheinwerfer', 'Weisseres Licht, weniger Verbrauch', 'Das LED-Modul ersetzt die klassische Lampe im selben Gehäuse. Auf der Strasse braucht es eine Zulassung.'],
     en: ['LED headlamps', 'Whiter light, lower draw', 'An LED unit replaces the classic bulb in the same housing. It needs approval for road use.'] },
+  { id: 'scaune', tip: 'variante', tot: 'recaro', usi: true, dir: [1, 0, 0.12], cam: { t: [0.25, 0.7, -0.2], az: 58, el: 24, d: 2.3 },
+    seturi: { baza: ['scaun_sezut_st', 'scaun_sezut_dr', 'scaun_spatar_st', 'scaun_spatar_dr', 'scaun_ornament_st', 'scaun_ornament_dr'], recaro: ['recaro_st', 'recaro_dr'] },
+    ro: ['Scaune față', 'Clasice sau sport Recaro', ''],
+    en: ['Front seats', 'Classic or Recaro sport', ''] },
   { id: 'interior', tip: 'aspect', usi: true, cam: { t: [0.1, 0.75, -0.1], az: 78, el: 20, d: 2.7 },
     ro: ['Interior', 'Un vinil și trei nuanțe de piele', 'Vinilul e fidel epocii și se curăță ușor. Pielea e mai moale și respiră, dar cere întreținere.'],
     de: ['Innenraum', 'Ein Vinyl und drei Lederfarben', 'Vinyl passt zur Zeit und ist leicht zu reinigen. Leder ist weicher und atmet, will aber gepflegt werden.'],
@@ -116,6 +120,15 @@ export const INJECTIE = [
   { id: 'mono', ro: 'Injecție monopunct', en: 'Single-point injection', cam1: { t: [0.36, 0.5, -1.75], az: 128, el: 30, d: 1.5 }, d: {
     ro: ['Corpul cu injectoare se prinde în locul carburatorului, iar un calculator dozează benzina după sonda lambda.', 'Pornește la rece fără șoc, ține ralantiul stabil și răspunde curat la accelerație. Amestecul se corectează singur la munte sau pe căldură, iar consumul scade de obicei.', 'Are nevoie de pompă electrică lângă rezervor, conducte pentru presiune, sondă lambda în evacuare și o instalație electrică în stare bună.'],
     en: ['The injector body bolts on in place of the carburettor, and a computer meters the fuel using an oxygen sensor.', 'It starts cold without a choke, holds a steady idle and answers the throttle cleanly. The mixture corrects itself in the mountains or in the heat, and consumption usually drops.', 'It needs an electric pump near the tank, lines rated for pressure, an oxygen sensor in the exhaust and wiring in good order.'] } }
+];
+
+export const SCAUNE = [
+  { id: 'baza', ro: 'Clasice', en: 'Classic', d: {
+    ro: ['Perne late și moi, ca în epocă. Comode la plimbare și potrivite pentru o restaurare fidelă.', '', 'Nu țin corpul în viraje și nu au tetiere.'],
+    en: ['Wide, soft cushions, true to the period. Comfortable for cruising and right for a faithful restoration.', '', 'They do not hold you in corners and have no headrests.'] } },
+  { id: 'recaro', ro: 'Recaro, sport', en: 'Recaro sport', d: {
+    ro: ['Scaune sport cu margini înalte, mijloc plisat și tetiere. Marginile iau culoarea aleasă la interior.', 'Corpul rămâne pe loc în viraje, spatele obosește mai puțin la drum lung, iar tetiera protejează gâtul la un impact din spate.', 'Au nevoie de console potrivite podelei. Forma din model este orientativă, nu un anumit model Recaro. Păstrează scaunele originale, contează la valoarea mașinii.'],
+    en: ['Sport seats with tall bolsters, a pleated centre and headrests. The bolsters take the colour chosen for the interior.', 'You stay in place through corners, your back tires less on long drives, and the headrest protects your neck in a rear impact.', 'They need brackets that suit the floor. The shape in the model is a guide, not one particular Recaro model. Keep the original seats, they matter for the value of the car.'] } }
 ];
 
 export const TEXT = {

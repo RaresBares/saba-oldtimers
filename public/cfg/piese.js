@@ -93,5 +93,47 @@ export function piese() {
   nod('inj_corp', 'motor', [J + 'mono'], 'Corp de injecție cu patru injectoare', L);
   // Pompă electrică pe conductă, lângă rezervor
   nod('inj_pompa', 'cadru', [J + 'mono'], 'Pompă electrică de benzină, lângă rezervor', [[M.alu, pune(cil(25, 0, 92, 40), [-1, .62, -.12], [408, 1722, 503])], [M.negru, pune(inel(25, 28, 24, 40), [-1, .62, -.12], [408, 1722, 503])], [M.negru, pune(inel(25, 28, 58, 74), [-1, .62, -.12], [408, 1722, 503])], [M.otel, pune(cil(9, -14, 106, 20), [-1, .62, -.12], [408, 1722, 503])], [M.cablu, teava([[322, 1776, 510], [330, 1786, 540], [380, 1770, 552], [430, 1700, 540]], 3)]], 1);
+
+  // ── Scaune sport în stilul Recaro clasic: construite ca perne, cu s = lungul pernei, u = lateral, w = grosimea ──
+  // spătar: pornește din (y 455, z 440), înclinat spre spate; șezut: de la spate spre față, urcă puțin
+  const sp = (cx, sg) => (s, u, w) => [cx + sg * u, 462 + .29 * s - .957 * w, 432 + .957 * s + .29 * w], sz = (cx, sg) => (s, u, w) => [cx + sg * u, 452 - .995 * s, 352 + .1 * s + w];
+  for (const [n, cx, sg] of [['recaro_st', 394, 1], ['recaro_dr', -394, -1]]) {
+    const A = sp(cx, sg), Z = sz(cx, sg), pl = 'piele|#5e1b20', tx = 'mat|#25262a', L = [];
+    const W = pe([[0, 205], [.25, 226], [.62, 236], [.85, 196], [1, 150]]);
+    L.push([M.negru, perna(A, 0, 545, t => [0, -22, W(t) - 6, 30], 40, 3.4)]);                                  // carcasa din spate
+    L.push([pl, perna(A, 4, 540, t => [0, 14, W(t) - 14, 28], 46, 3)]);
+    for (const k of [1, -1]) {
+      L.push([pl, perna(A, 14, 500, t => [k * (W(t) - 46), 46 + 26 * Math.sin(Math.PI * Math.min(1, t * 1.15)), 40, 34 + 20 * Math.sin(Math.PI * Math.min(1, t * 1.1))], 90, 2.3)]);     // aripile spătarului
+      L.push([pl, perna(Z, 20, 520, t => [k * 200, 82 + 18 * Math.sin(Math.PI * t), 44, 40 + 14 * Math.sin(Math.PI * t)], 80, 2.4)]);                                                  // marginile șezutului
+      L.push([M.negru, perna(Z, -14, 70, () => [k * 236, 60, 12, 46], 22, 2.6)]);                                 // capacul articulației
+      L.push([M.otel, cil(7, 0, 90, 16).applyMatrix4(baza(A(500, k * 52, 6), [0, .29, .957]))]);                    // tijele tetierei
+    }
+    L.push([M.negru, cil(27, 0, 24, 24).applyMatrix4(baza([cx + 244, 432, 415], [1, 0, 0]))]);                       // rozeta de reglaj
+    L.push([M.negru, perna(Z, -10, 512, () => [0, 14, 214, 22], 30, 4)], [pl, perna(Z, 0, 530, t => [0, 50 + 6 * t, 206, 40], 60, 3)]);
+    L.push([tx, plisat(A, 60, 415, 148, 40, 9)], [tx, plisat(Z, 78, 430, 150, 92, 9)]);
+    L.push([pl, perna(A, 425, 520, () => [0, 34, 118, 20], 40, 2.6)]);                                             // sprijinul umerilor
+    L.push([pl, perna(A, 562, 700, () => [0, 14, 128, 42], 46, 2.8)], [tx, plisat(A, 588, 676, 92, 52, 4)]);        // tetiera
+    nod(n, 'interior', [], 'Scaun sport cu margini înalte și tetieră', L);
+  }
   return out;
+}
+const pe = P => t => { for (let i = 1; i < P.length; i++) if (t <= P[i][0]) { const [a, b] = [P[i - 1], P[i]], k = (t - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * k * k * (3 - 2 * k); } return P[P.length - 1][1]; };
+const baza = (p, d) => new THREE.Matrix4().compose(V(...p), new THREE.Quaternion().setFromUnitVectors(UP, V(...d).normalize()), V(1, 1, 1));
+function grila(P, n, m, inchis) { // n secțiuni × m puncte
+  const g = new THREE.BufferGeometry(), I = []; g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < (inchis ? m : m - 1); j++) { const a = i * m + j, b = i * m + (j + 1) % m; I.push(a, b, a + m, b, b + m, a + m); }
+  g.setIndex(I); g.computeVertexNormals(); return g;
+}
+// Pernă: secțiuni supraeliptice de-a lungul lui s, cu capete rotunjite; f(t) = [u, w, jumătate lățime, jumătate grosime]
+function perna(H, s0, s1, f, cap, ex) {
+  const P = [], n = 30, m = 36, l = s1 - s0;
+  for (let i = 0; i < n; i++) { const t = .5 - .5 * Math.cos(Math.PI * i / (n - 1)), d = Math.min(t, 1 - t) * l, k = d >= cap ? 1 : Math.sqrt(Math.max(1e-4, 1 - ((cap - d) / cap) ** 2)), [u, w, a, b] = f(t), a1 = Math.max(.5, a - cap * .8 * (1 - k)), b1 = Math.max(.3, b * k);
+    for (let j = 0; j < m; j++) { const q = j / m * Math.PI * 2, c = Math.cos(q), s = Math.sin(q); P.push(...H(s0 + t * l, u + a1 * (i % (n - 1) ? 1 : .6) * Math.sign(c) * Math.abs(c) ** (2 / ex), w + b1 * Math.sign(s) * Math.abs(s) ** (2 / ex))); } }
+  return grila(P, n, m, true);
+}
+// Panou plisat: valuri transversale, coborât spre margini
+function plisat(H, s0, s1, a, w, cute) {
+  const P = [], n = cute * 10 + 1, m = 15;
+  for (let i = 0; i < n; i++) { const t = i / (n - 1), v = Math.abs(Math.sin(Math.PI * t * cute)) ** .55; for (let j = 0; j < m; j++) { const u = j / (m - 1) * 2 - 1, e = Math.min(1, (1 - Math.abs(u)) * 7, Math.min(t, 1 - t) * 14); P.push(...H(s0 + t * (s1 - s0), u * a, w - 26 + 26 * Math.sqrt(e) + 7 * v * e)); } }
+  return grila(P, n, m, false);
 }

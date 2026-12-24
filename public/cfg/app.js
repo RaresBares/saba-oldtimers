@@ -6,10 +6,11 @@ import { OrbitControls } from './lib/controls/OrbitControls.js';
 const $ = i => document.getElementById(i);
 // Adresele fișierelor vin din pagină, cu versiune, ca telefonul să nu amestece fișiere vechi cu noi
 const FILES = $('cfg').dataset, url = k => new URL(FILES[k], document.baseURI).href;
-const { UPGRADES, CULORI, INTERIOR, JANTE, EVACUARE, DIFERENTIAL, APRINDERE, INJECTIE, TEXT } = await import(url('upgrades'));
+const { UPGRADES, CULORI, INTERIOR, JANTE, EVACUARE, DIFERENTIAL, APRINDERE, INJECTIE, SCAUNE, TEXT } = await import(url('upgrades'));
 const { piese } = await import(url('piese'));
+const S = await import(url('sunet'));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const VARIANTE = { diferential: DIFERENTIAL, aprindere: APRINDERE, injectie: INJECTIE, jante: JANTE, evacuare: EVACUARE, interior: INTERIOR };
+const VARIANTE = { diferential: DIFERENTIAL, aprindere: APRINDERE, injectie: INJECTIE, jante: JANTE, evacuare: EVACUARE, scaune: SCAUNE, interior: INTERIOR };
 const CU_PIESE = Object.keys(VARIANTE).filter(k => k !== 'interior'); // variantele care schimbă piese, nu doar culoarea
 const lang = TEXT[document.documentElement.lang] ? document.documentElement.lang : 'ro'; // limba paginii
 const t = k => TEXT[lang][k];
@@ -31,7 +32,7 @@ const scene = new THREE.Scene();
 const pm = new THREE.PMREMGenerator(ren);
 function studio() {
   const s = new THREE.Scene(), box = (w, h, x, y, z, i, c = 0xffffff) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
-  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;vec3 a=vec3(.13,.08,.085),b=vec3(.55,.52,.51),c=vec3(.24,.23,.23);gl_FragColor=vec4(h<0.?mix(b*.55,a,smoothstep(0.,-.35,h)):mix(b,c,smoothstep(0.,.55,h)),1.);}' })));
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;void main(){float h=normalize(p).y;vec3 a=vec3(.115,.098,.082),b=vec3(.55,.52,.51),c=vec3(.24,.23,.23);gl_FragColor=vec4(h<0.?mix(b*.55,a,smoothstep(0.,-.35,h)):mix(b,c,smoothstep(0.,.55,h)),1.);}' })));
   box(12, 3.2, 0, 9, 0, 5.5); box(12, 1.6, 0, 7.5, 5.5, 3.2); box(2.2, 9, -11, 4.5, 3, 4, 0xfff0dd); box(2.2, 9, 11, 4.5, 3, 3.2, 0xe8f0ff); box(9, 2.4, 0, 4.5, 11, 1.6); box(9, 2, 0, 5, -11, 2);
   return s;
 }
@@ -83,21 +84,19 @@ function camTo(c, ms = 1100) {
   return tween(ms, x => { ctl.target.lerpVectors(t0, T, x); const s = new THREE.Spherical(s0.radius + (s1.radius - s0.radius) * x, s0.phi + (s1.phi - s0.phi) * x, th + dt * x); cam.position.setFromSpherical(s).add(ctl.target); }, ease.io, 'cam');
 }
 
-// Sunet: pistol pneumatic, apoi „jbang” metalic
+// Sunet: vezi sunet.js
 let ac;
 function audio() { if (!st.sunet) return null; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
-function noise(a, dur) { const b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = a.createBufferSource(); s.buffer = b; return s; }
-function bang(v = 1) {
-  const a = audio(); if (!a) return; const n = a.currentTime, out = a.createGain(); out.gain.value = .55 * v; out.connect(a.destination);
-  [[196, .9, .5], [417, .7, .38], [683, .5, .3], [1130, .32, .22], [1867, .2, .15], [2710, .12, .1]].forEach(([f, g, d]) => { const o = a.createOscillator(), q = a.createGain(); o.frequency.setValueAtTime(f * 1.03, n); o.frequency.exponentialRampToValueAtTime(f, n + .05); q.gain.setValueAtTime(g * .5, n); q.gain.exponentialRampToValueAtTime(.0004, n + d * 1.6); o.connect(q).connect(out); o.start(n); o.stop(n + d * 1.7); });
-  const o = a.createOscillator(), q = a.createGain(); o.frequency.setValueAtTime(130, n); o.frequency.exponentialRampToValueAtTime(44, n + .16); q.gain.setValueAtTime(1, n); q.gain.exponentialRampToValueAtTime(.001, n + .22); o.connect(q).connect(out); o.start(n); o.stop(n + .24);
-  const s = noise(a, .12), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'highpass'; f.frequency.value = 1800; g.gain.setValueAtTime(.7, n); g.gain.exponentialRampToValueAtTime(.001, n + .1); s.connect(f).connect(g).connect(out); s.start(n);
+// Toate sunetele trec printr-un compresor și puțin ecou de hală
+let bus;
+function reda(make, v = 1) {
+  const a = audio(); if (!a) return;
+  if (!bus) { bus = a.createGain(); const c = a.createDynamicsCompressor(), r = a.createConvolver(), w = a.createGain(), L = S.hala(a.sampleRate), ir = a.createBuffer(2, L[0].length, a.sampleRate); L.forEach((x, i) => ir.copyToChannel(x, i)); r.buffer = ir; w.gain.value = .3; c.threshold.value = -14; c.ratio.value = 3; bus.connect(c); bus.connect(r).connect(w).connect(c); c.connect(a.destination); }
+  const d = make(), q = a.createBuffer(1, d.length, S.SR), s = a.createBufferSource(), g = a.createGain(); q.copyToChannel(d, 0); s.buffer = q; g.gain.value = 1.1 * v; s.connect(g).connect(bus); s.start();
 }
-function gun(dur = .45) {
-  const a = audio(); if (!a) return; const n = a.currentTime, s = noise(a, dur), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 1.2;
-  g.gain.value = 0; for (let x = 0; x < dur; x += .034) { g.gain.setValueAtTime(.32, n + x); g.gain.linearRampToValueAtTime(.03, n + x + .026); } g.gain.setValueAtTime(0, n + dur);
-  s.connect(f).connect(g).connect(a.destination); s.start(n);
-}
+// Mărimea piesei (raza în mm) hotărăște cât de jos sună
+const marime = L => { const r = Math.max(30, ...L.map(n => N[n].m.r)); return Math.min(1, Math.max(0, Math.log(r / 60) / Math.log(10))); };
+const bang = (v = 1, m = .7) => reda(() => S.asezare(m), v), gun = (dur = .45) => reda(() => S.desfacere(dur), .7);
 
 // Modelul: N[nume] = { o, base, m }; m = { g: grupa, u: "frane:nou", c: centru, r: rază, d: direcția de montaj }
 let N = {}, META = {}, MATS = {}, sets = {};
@@ -182,7 +181,7 @@ async function fly(list, out) {
   list.forEach(n => { delete off[n]; if (out) N[n].o.visible = false; place(n); });
 }
 async function hit(list) {
-  bang(); const b = new THREE.Vector3(); list.forEach(n => b.add(v.set(...N[n].m.c))); b.divideScalar(list.length || 1); car.localToWorld(b).project(cam);
+  reda(() => S.montaj(marime(list))); const b = new THREE.Vector3(); list.forEach(n => b.add(v.set(...N[n].m.c))); b.divideScalar(list.length || 1); car.localToWorld(b).project(cam);
   const r = $('bang'); r.classList.remove('on'); void r.offsetWidth; r.style.left = (b.x + 1) / 2 * stage.clientWidth + 'px'; r.style.top = (1 - b.y) / 2 * stage.clientHeight + 'px'; r.classList.add('on');
   if (!calm) await tween(200, x => { car.position.y = Math.sin(x * 20) * .007 * (1 - x); });
   car.position.y = 0;
@@ -200,8 +199,7 @@ async function swap(id, from, to, up) {
   belt(id, up);
   for (const p of split(B)) { if (cam1 && N[p[0]].m.p) { await wait(900); await camTo(cam1); } await fly(p, false); await hit(p); await wait(130); }
   if (cam1) { await wait(1300); await camTo(UPGRADES.find(u => u.id === id).cam); }
-  if (W.length) { st.mij = true; await wait(1100); st.mij = false; await wheels(W, 1, 0); bang(.8); }
-  if (B.length) gun(.3);
+  if (W.length) { st.mij = true; await wait(1100); st.mij = false; await wheels(W, 1, 0); reda(() => S.montaj(.9)); }
 }
 // Roțile ies lateral cât se lucrează la frâne
 const wheels = (W, a, b) => tween(620, x => { const k = a + (b - a) * x; W.forEach(n => { off[n] = new THREE.Vector3(Math.sign(N[n].m.c[0]) * 1000 * k, 0, 0); if (!k) delete off[n]; place(n); }); });
@@ -219,19 +217,19 @@ let homeT;
 function goHome(ms = 4200) { clearTimeout(homeT); homeT = setTimeout(async () => { if (st.ocupat || st.prez) return; card(null); await Promise.all([usaTo(0), veziTo(), razeTo(st.raze ? 1 : 0), capTo(st.capota ? 1 : 0), camTo(HOME, 1300)]); }, calm ? 0 : ms); }
 // Pe telefon lista e sub scenă: dacă mașina a ieșit din ecran, pagina urcă la ea înainte de animație
 function arata() { const nav = document.getElementById('nav'), h = nav ? nav.offsetHeight : 0, y = stage.getBoundingClientRect().top; if (y < h - 90) scrollTo({ top: scrollY + y - h, behavior: calm ? 'instant' : 'smooth' }); }
-async function run(f) { if (st.ocupat) return; arata(); st.ocupat = true; clearTimeout(homeT); try { await f(); } finally { st.ocupat = false; draw(); } }
+async function run(f) { if (st.ocupat) return; arata(); st.ocupat = true; $('cfg').classList.add('ocupat'); clearTimeout(homeT); try { await f(); } finally { st.ocupat = false; $('cfg').classList.remove('ocupat'); draw(); } }
 
 async function upgrade(u, on) {
   if (!!st.on[u.id] === on) return;
   await focus(u);
   if (u.tip === 'piese') await swap(u.id, on ? 'baza' : 'nou', on ? 'nou' : 'baza', on);
-  else if (u.id === 'lumini') { bang(.6); led(on); await wait(500); }
+  else if (u.id === 'lumini') { reda(S.comutator); led(on); await wait(500); }
   st.on[u.id] = on; draw();
 }
 async function variant(u, id) {
   if (st.var[u.id] === id) return;
   await focus(u, VARIANTE[u.id].find(o => o.id === id));
-  if (u.id === 'interior') { gun(.25); trim(id); bang(.5); await wait(400); }
+  if (u.id === 'interior') { reda(S.comutator); trim(id); await wait(400); }
   else await swap(u.id, st.var[u.id], id, true);
   st.var[u.id] = id; draw();
 }
@@ -284,7 +282,7 @@ function build() {
     const s = document.createElement('span'), h = document.createElement('strong'), d = document.createElement('small'); h.textContent = x[0]; d.textContent = x[1]; s.append(h, d); b.append(s);
     if (!many) { const w = document.createElement('span'); w.className = 'sw'; b.append(w); b.dataset.up = u.id; b.onclick = () => run(async () => { await upgrade(u, !st.on[u.id]); goHome(); }); }
     li.append(b);
-    if (many) { const o = document.createElement('div'); o.className = 'opt'; for (const q of many) { if (u.tip === 'variante' && !partsOf(u.id, q.id).length) continue; const c = document.createElement('button'); if (q.hex) { c.className = 'c'; const i = document.createElement('i'); i.style.background = q.hex; c.append(i); } c.append(q[lang]); c.dataset.var = u.id + ':' + q.id; c.onclick = () => run(async () => { await variant(u, q.id); goHome(q.d ? 9000 : 4200); }); o.append(c); } li.append(o); if (many[0].d) { const w = document.createElement('div'); w.className = 'why'; w.dataset.why = u.id; w.setAttribute('aria-live', 'polite'); li.append(w); } }
+    if (many) { const o = document.createElement('div'); o.className = 'opt'; o.setAttribute('role', 'group'); o.setAttribute('aria-label', x[0]); for (const q of many) { if (u.tip === 'variante' && !partsOf(u.id, q.id).length) continue; const c = document.createElement('button'); if (q.hex) { c.className = 'c'; const i = document.createElement('i'); i.style.background = q.hex; c.append(i); } c.append(q[lang]); c.dataset.var = u.id + ':' + q.id; c.onclick = () => run(async () => { await variant(u, q.id); goHome(q.d ? 9000 : 4200); }); o.append(c); } if (o.childElementCount === 3) o.classList.add('trei'); li.append(o); if (many[0].d) { const w = document.createElement('div'); w.className = 'why'; w.dataset.why = u.id; w.setAttribute('aria-live', 'polite'); li.append(w); } }
     L.append(li);
   }
   const p = $('paint'); p.textContent = '';
@@ -297,7 +295,8 @@ function explica(w, id) {
 }
 function draw() {
   for (const k of ['titlu', 'sub', 'upg', 'culoare', 'nota', 'desf', 'incarc']) { const e = $('t-' + k); if (e) e.textContent = t(k); }
-  $('b-exp').textContent = st.exp ? t('aduna') : t('exploda'); $('b-raze').textContent = t('raze'); $('b-cap').textContent = t('capota'); $('b-sun').textContent = t('sunet'); $('b-tot').textContent = t('tot'); $('b-reset').textContent = t('reset'); $('prez').textContent = st.prez ? t('stop') : t('prez');
+  const scrie = (i, x) => { $(i).querySelector('span').textContent = x; }; // eticheta de lângă simbol
+  scrie('b-exp', st.exp ? t('aduna') : t('exploda')); scrie('b-raze', t('raze')); scrie('b-cap', t('capota')); scrie('b-sun', t('sunet')); scrie('prez', st.prez ? t('stop') : t('prez')); $('prez').classList.toggle('merge', st.prez); $('b-tot').textContent = t('tot'); $('b-reset').textContent = t('reset');
   press($('b-exp'), st.exp); press($('b-raze'), st.raze); press($('b-cap'), st.capota); press($('b-sun'), st.sunet); $('l-desf').hidden = !st.exp;
   document.querySelectorAll('[data-up]').forEach(b => { press(b, !!st.on[b.dataset.up]); });
   document.querySelectorAll('[data-var]').forEach(b => { const [a, c] = b.dataset.var.split(':'); press(b, st.var[a] === c); }); document.querySelectorAll('[data-col]').forEach(b => press(b, b.dataset.col === st.culoare));
@@ -308,7 +307,7 @@ $('b-exp').onclick = () => run(() => explode(!st.exp));
 $('desf').oninput = e => { exLevel = e.target.value / 100; if (st.exp && !st.ocupat) { ex = exLevel; placeAll(); dirty = 30; } };
 $('b-raze').onclick = () => { if (st.ocupat) return; st.raze = !st.raze; razeTo(st.raze ? 1 : 0); draw(); };
 $('b-cap').onclick = () => { if (st.exp || st.ocupat) return; st.capota = !st.capota; capTo(st.capota ? 1 : 0); draw(); };
-$('b-sun').onclick = () => { st.sunet = !st.sunet; if (st.sunet) bang(.5); draw(); };
+$('b-sun').onclick = () => { st.sunet = !st.sunet; if (st.sunet) reda(S.comutator); draw(); };
 $('prez').onclick = () => { if (st.prez) { st.prez = false; draw(); } else run(show); };
 $('b-tot').onclick = () => run(all); $('b-reset').onclick = () => run(() => reset());
 ctl.addEventListener('start', () => { dirty = 60; clearTimeout(homeT); });
@@ -332,7 +331,7 @@ async function start() {
   const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); await MeshoptDecoder.ready;
   const g = await L.parseAsync(unpack(await get(url('masina'))), ''); const root = g.scene; car.add(root);
   for (const x of piese()) { root.add(x.o); META.noduri[x.o.name] = x.m; }
-  for (const u of UPGRADES) for (const s in u.seturi || {}) for (const n of u.seturi[s]) { const m = META.noduri[n]; if (m) { (m.u = m.u || []).push(u.id + ':' + s); m.d = m.d || [0, 0, 1]; } } root.updateMatrixWorld(true);
+  for (const u of UPGRADES) for (const s in u.seturi || {}) for (const n of u.seturi[s]) { const m = META.noduri[n]; if (m) { (m.u = m.u || []).push(u.id + ':' + s); m.d = m.d || u.dir || [0, 0, 1]; if (u.dir) m.sim = true; } } root.updateMatrixWorld(true);
   root.traverse(o => { if (o.isMesh) { const d = o.material.userData.n || o.material.name; o.material = mat(d); const s = !['sticla', 'far'].includes(o.material.userData.cl); o.castShadow = s; o.receiveShadow = true; } });
   for (const n in META.noduri) { const o = root.getObjectByName(safe(n)); if (!o) continue; const sh = [], big = META.noduri[n].r > 110; o.traverse(x => { if (x.isMesh && x.castShadow) { if (big) sh.push(x); else x.castShadow = false; } }); N[n] = { o, base: o.position.clone(), m: META.noduri[n], sh, ev: new THREE.Vector3(), int: INT.test(n) }; for (const u of (META.noduri[n].u || [])) (sets[u] = sets[u] || []).push(n); }
   for (const u of UPGRADES) for (const n of u.vezi || []) N[n]?.o.traverse(o => { if (!o.isMesh) return; const k = 'vezi:' + u.id + ':' + o.material.uuid; if (!MATS[k]) { const m = MATS[k] = o.material.clone(); m.userData = { ...o.material.userData, vezi: u.id }; } o.material = MATS[k]; });

@@ -21,7 +21,7 @@ T = {
   desc='Atelier de restaurare pentru automobile clasice în Fălticeni, Suceava: sablare, caroserie, vopsitorie, tapițerie și mecanică. Redăm viață legendelor.',
   skip='Sari la conținut', menu='Meniu', nav_aria='Navigare principală',
   n_serv='Servicii', n_mach='Mach 1', n_work='Proiecte', n_roads='Drumuri', n_comm='Comunitate', n_contact='Contact',
-  hero_alt='Ford Mustang negru restaurat, în atelierul Saba Oldtimers',
+  hero_alt='Ford Mustang Coupé Deluxe 1967, albastru, după restaurare',
   hero_eyebrow='Atelier de restaurare · Fălticeni, Suceava', hero_h='Redăm viață <em>legendelor.</em>',
   hero_lead='Sablare, caroserie, vopsitorie, tapițerie și mecanică pentru automobile clasice — sub același acoperiș, cu fiecare etapă la vedere.',
   cta_quote='Cere o evaluare', cta_call='Sună acum', strip_aria='Pe scurt',
@@ -106,7 +106,7 @@ T = {
   desc='Restoration workshop for classic cars in Fălticeni, Romania: media blasting, bodywork, paint, upholstery and mechanics. We bring legends back to life.',
   skip='Skip to content', menu='Menu', nav_aria='Main navigation',
   n_serv='Services', n_mach='Mach 1', n_work='Projects', n_roads='Roads', n_comm='Community', n_contact='Contact',
-  hero_alt='Restored black Ford Mustang in the Saba Oldtimers workshop',
+  hero_alt='Blue 1967 Ford Mustang Coupé Deluxe after restoration',
   hero_eyebrow='Restoration workshop · Fălticeni, Romania', hero_h='We bring legends <em>back to life.</em>',
   hero_lead='Media blasting, bodywork, paint, upholstery and mechanics for classic cars — under one roof, with every stage in plain sight.',
   cta_quote='Request an assessment', cta_call='Call now', strip_aria='At a glance',
@@ -477,7 +477,7 @@ def index(t):
     alt = {'ro': '', 'en': 'en.html', 'x-default': ''}
     hero = DATA['hero']
     total = sum(nphotos(p) for p in PROJECTS)
-    return head(t, t['title'], t['desc'], t['home'], alt=alt, og=hero) + f'''<link rel="preload" as="image" href="img/f/{hero}.webp" imagesrcset="img/f/{hero}-s.webp 560w, img/f/{hero}.webp 1500w" imagesizes="100vw" fetchpriority="high">
+    return head(t, t['title'], t['desc'], t['home'], alt=alt, og=hero) + f'''<link rel="preload" as="image" href="img/f/{hero}.webp" imagesrcset="img/f/{hero}-s.webp 560w, img/f/{hero}.webp 1500w" imagesizes="(min-width: 900px) 66vw, 100vw" fetchpriority="high">
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
@@ -485,7 +485,7 @@ def index(t):
 <main id="continut">
 
 <section class="hero">
-  {img(hero, 'l', t['hero_alt'], 'hero-img', eager=True, sizes='100vw')}
+  {img(hero, 'l', t['hero_alt'], 'hero-img', eager=True, sizes='(min-width: 900px) 66vw, 100vw')}
   <div class="hero-shade"></div>
   <div class="hero-body wrap">
     <p class="eyebrow">{t['hero_eyebrow']}</p>
@@ -784,23 +784,23 @@ def configurator(t):
 <body class="cfg-page">
 {nav(t, solid=True, sub=True, langs=langs, current='cfg')}
 <main id="continut">
-<div class="cfg" id="cfg" data-upgrades="{ver('cfg/upgrades.js')}" data-piese="{ver('cfg/piese.js')}" data-model="{ver('cfg/model.json')}" data-masina="{ver('cfg/masina.json')}">
+<div class="cfg" id="cfg" data-upgrades="{ver('cfg/upgrades.js')}" data-piese="{ver('cfg/piese.js')}" data-sunet="{ver('cfg/sunet.js')}" data-model="{ver('cfg/model.json')}" data-masina="{ver('cfg/masina.json')}">
   <section id="stage" aria-label="{t['cfg_title']}">
     <div class="cfg-head"><img src="cfg/logo.svg" alt="Saba Oldtimers" width="190" height="99"><h1 id="t-titlu">{t['cfg_h']}</h1><p id="t-sub">{t['cfg_sub']}</p></div>
     <div id="load" role="status"><span id="t-incarc">{t['cfg_load']}</span> <span id="pct"></span><i><b id="bar"></b></i><noscript>{t['cfg_nojs']}</noscript></div>
     <div id="bang"></div>
     <div id="card" aria-live="polite"><h2 id="c-t"></h2><p id="c-p"></p></div>
     <div id="tools">
-      <button type="button" id="b-exp" aria-pressed="false"></button>
       <label id="l-desf" hidden><span id="t-desf"></span><input id="desf" type="range" min="10" max="100" value="60"></label>
-      <button type="button" id="b-raze" aria-pressed="false"></button>
-      <button type="button" id="b-cap" aria-pressed="false"></button>
-      <button type="button" id="b-sun" aria-pressed="true"></button>
+      <button type="button" id="b-exp" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 9 4 4m0 5V4h5M15 9l5-5m0 5V4h-5M9 15l-5 5m0-5v5h5M15 15l5 5m0-5v5h-5"/></svg><span></span></button>
+      <button type="button" id="b-raze" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M3 12h18"/><circle cx="12" cy="12" r="4"/></svg><span></span></button>
+      <button type="button" id="b-cap" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 17h18M4 17v-3l4-2h12v5M8 12l9-8"/></svg><span></span></button>
+      <button type="button" id="b-sun" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg><span></span></button>
     </div>
   </section>
   <aside>
     <h2><span id="t-upg">{t['cfg_upg']}</span> <span id="cnt"></span></h2>
-    <button type="button" id="prez"></button>
+    <button type="button" id="prez"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="play" d="M8 5v14l11-7z"/><path class="stop" d="M7 7h10v10H7z"/></svg><span></span></button>
     <ul id="list"></ul>
     <div><h2 id="t-culoare">{t['cfg_paint']}</h2><div class="opt" id="paint"></div></div>
     <div class="row"><button type="button" id="b-tot"></button><button type="button" id="b-reset"></button></div>

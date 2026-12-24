@@ -591,3 +591,14 @@ html.menu-open { overflow: hidden; }
   .nav-links .nav-phone { padding: 10px 13px; }
   .lang a { min-width: 40px; width: 40px; }
 }
+
+/* ── Startbild: dunkles Studiofoto. Breit: Auto rechts, Text links auf ruhigem Grund. Hochformat: Auto oben, Text darunter ── */
+@media (min-width: 900px) {
+  .hero-img { left: auto; right: 0; width: min(68vw, 118vh); object-position: 50% 62%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 42%); mask-image: linear-gradient(90deg, transparent 0, #000 42%); }
+  .hero-shade { background: linear-gradient(180deg, rgba(15, 14, 12, .55) 0%, rgba(15, 14, 12, 0) 20%, rgba(15, 14, 12, 0) 66%, var(--bg) 98%), linear-gradient(90deg, var(--bg) 22%, rgba(15, 14, 12, 0) 62%); }
+  .hero-body h1, .hero-lead { max-width: min(46vw, 720px); }
+}
+@media (max-width: 899px) {
+  .hero-img { height: min(66svh, 118vw); object-position: 50% 45%; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+  .hero-shade { background: linear-gradient(180deg, rgba(15, 14, 12, .5) 0%, rgba(15, 14, 12, 0) 20%, rgba(15, 14, 12, 0) 42%, rgba(15, 14, 12, .82) 62%, var(--bg) 100%); }
+}

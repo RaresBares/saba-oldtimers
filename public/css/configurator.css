@@ -1,4 +1,4 @@
-/* Configurator 3D: culori, fonturi și așezare din specificație, izolate sub .cfg ca să nu atingă restul site-ului */
+/* Configurator 3D: fonturi și așezare din specificație, culorile preluate din site.css (:root). Izolat sub .cfg ca să nu atingă restul site-ului */
 @font-face{font-family:Lobster;font-weight:400;font-display:swap;src:url(../cfg/fonts/lobster-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:Lobster;font-weight:400;font-display:swap;src:url(../cfg/fonts/lobster-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+0304,U+0308,U+1E00-1EFF,U+20A0-20AB}
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(../cfg/fonts/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
@@ -7,19 +7,19 @@
 @font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(../cfg/fonts/barlow-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+0304,U+0308,U+1E00-1EFF,U+20A0-20AB}
 @font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(../cfg/fonts/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
 @font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(../cfg/fonts/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+0304,U+0308,U+1E00-1EFF,U+20A0-20AB}
-.cfg-page { background: #0b0a09; }
+.cfg-page { background: var(--bg); }
 .cfg-page .call-fab { display: none; }
-.cfg { --bg: #4a0d16; --deep: #33070e; --field: #5f1420; --ink: #f7efe8; --soft: #dcbfbb; --line: #8a3a45; --sun: #ffb81c; --on: #2a0509; --nav: 69px;
+.cfg { --deep: var(--bg-2); --field: var(--bg-3); --soft: var(--ink-2); --edge: #756b5e; --sun: var(--copper-2); --on: #140d08; --nav: 69px;
   color-scheme: dark; margin-top: var(--nav); height: calc(100vh - var(--nav)); height: calc(100svh - var(--nav)); min-height: 560px;
   display: grid; grid-template-columns: minmax(0, 1fr) 380px; background: var(--bg); color: var(--ink); font: 16px/1.5 Barlow, "Segoe UI", sans-serif; }
 .cfg, .cfg * { box-sizing: border-box; min-width: 0; }
 .cfg [hidden] { display: none !important; }
-.cfg button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 999px; min-height: 44px; padding: 0 16px; cursor: pointer; }
+.cfg button { font: inherit; color: inherit; background: none; border: 1px solid var(--edge); border-radius: 10px; min-height: 48px; padding: 0 14px; cursor: pointer; transition: background .15s, border-color .15s; }
 .cfg button:hover { border-color: var(--ink); }
-.cfg button:focus-visible, .cfg input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-radius: 999px; }
-.cfg button[aria-pressed=true] { background: var(--ink); color: var(--on); border-color: var(--ink); }
+.cfg button:focus-visible, .cfg input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.cfg button:active { background: var(--field); }
 /* scena */
-.cfg #stage { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 62%, #8a2331 0, #5c1220 48%, #33070e 100%); }
+.cfg #stage { position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, #6b5a49 0, #3a3129 46%, #171512 100%); }
 .cfg #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .cfg-head { position: absolute; z-index: 2; left: 28px; top: 22px; right: 28px; pointer-events: none; }
 .cfg-head img { display: block; width: 190px; height: auto; margin: 0 0 12px; }
@@ -30,24 +30,31 @@
 .cfg #load { position: absolute; z-index: 2; left: 50%; top: 56%; transform: translate(-50%, -50%); width: min(300px, 70%); text-align: center; }
 .cfg #load i { display: block; height: 6px; border-radius: 3px; background: var(--deep); margin-top: 10px; overflow: hidden; }
 .cfg #load b { display: block; height: 100%; width: 0; background: var(--sun); }
-.cfg #card { position: absolute; z-index: 2; left: 28px; bottom: 88px; max-width: 360px; background: var(--deep); border-radius: 14px; padding: 14px 18px; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; }
+.cfg #card { position: absolute; z-index: 2; left: 24px; bottom: 104px; max-width: 440px; background: var(--deep); border-radius: 14px; padding: 14px 18px; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; }
 .cfg #card.on { opacity: 1; transform: none; }
 .cfg #card h2 { font: 600 20px/1.2 Barlow, "Segoe UI", sans-serif; letter-spacing: 0; margin: 0 0 4px; }
 .cfg #card p { margin: 0; color: var(--soft); }
-.cfg #tools { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 22px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.cfg #tools button { background: var(--deep); }
-.cfg #tools button[aria-pressed=true] { background: var(--ink); }
-.cfg #tools label { display: flex; align-items: center; gap: 10px; background: var(--deep); border-radius: 999px; min-height: 44px; padding: 0 16px; font-size: 14px; }
-.cfg #tools input { width: 120px; min-height: 44px; accent-color: var(--sun); }
+/* unelte: o singură bară, patru zone egale cu simbol și nume */
+.cfg #tools { position: absolute; z-index: 2; left: 24px; bottom: 22px; width: min(440px, calc(100% - 48px)); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--deep); border: 1px solid var(--line-2); border-radius: 14px; }
+.cfg #tools button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; padding: 6px 4px; border: 0; font-size: 14px; line-height: 1.15; color: var(--soft); }
+.cfg #tools button:hover { background: var(--field); color: var(--ink); }
+.cfg #tools button[aria-pressed=true] { background: var(--field); color: var(--sun); box-shadow: inset 0 -3px 0 var(--sun); }
+.cfg svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.cfg #tools label { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 12px; font-size: 14px; border-bottom: 1px solid var(--line); }
+.cfg #tools input { flex: 1; min-height: 44px; accent-color: var(--sun); }
 .cfg #bang { position: absolute; z-index: 1; width: 26px; height: 26px; margin: -13px; border-radius: 50%; border: 4px solid var(--sun); opacity: 0; pointer-events: none; }
 .cfg #bang.on { animation: cfg-bang .5s ease-out; }
 @keyframes cfg-bang { 0% { opacity: 1; transform: scale(.4); } 100% { opacity: 0; transform: scale(6); } }
 /* lista */
-.cfg aside { background: var(--bg); display: flex; flex-direction: column; overflow-y: auto; padding: 20px 22px 24px; gap: 14px; }
+.cfg aside { background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column; overflow-y: auto; padding: 20px 22px 24px; gap: 14px; }
 .cfg aside h2 { font: 600 18px/1.5 Barlow, "Segoe UI", sans-serif; letter-spacing: 0; margin: 0; }
 .cfg #t-culoare { margin-bottom: 8px; }
 .cfg #cnt { display: block; color: var(--soft); font-weight: 400; font-size: 14px; }
-.cfg #prez { background: var(--sun); color: var(--on); border-color: var(--sun); font-weight: 600; min-height: 50px; flex: none; }
+.cfg #prez:hover { background: var(--copper-2); color: #1a0f08; border-color: var(--copper-2); }
+.cfg #prez { background: var(--copper); color: #fff; border-color: var(--copper); font-weight: 600; min-height: 54px; flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.cfg #prez svg { fill: currentColor; stroke: none; }
+.cfg #prez .stop, .cfg #prez.merge .play { display: none; }
+.cfg #prez.merge .stop { display: inline; }
 .cfg #list { list-style: none; margin: 0; padding: 0; }
 .cfg #list > li { border-top: 1px solid var(--line); padding: 4px 0; }
 .cfg .up { width: 100%; border: 0; border-radius: 10px; display: grid; grid-template-columns: minmax(0, 1fr) 54px; align-items: center; gap: 10px; text-align: left; padding: 9px 6px; min-height: 60px; }
@@ -58,30 +65,35 @@
 .cfg .up[aria-pressed=true]:hover { background: var(--field); }
 .cfg .up strong { display: block; font-weight: 600; font-size: 17px; line-height: 1.25; }
 .cfg .up small { display: block; font-size: 14px; color: var(--soft); line-height: 1.35; }
-.cfg .sw { width: 54px; height: 30px; border-radius: 15px; background: var(--deep); border: 1px solid var(--line); position: relative; }
+.cfg .sw { width: 54px; height: 30px; border-radius: 15px; background: var(--bg-3); border: 1px solid var(--edge); position: relative; }
 .cfg .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--soft); transition: transform .2s; }
 .cfg .up[aria-pressed=true] .sw { background: var(--sun); border-color: var(--sun); }
 .cfg .up[aria-pressed=true] .sw::after { transform: translateX(24px); background: var(--on); }
-.cfg .opt { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 6px 10px; }
+/* variante: plăci egale, cea aleasă are bifă, chenar și fond, nu doar altă culoare */
+.cfg .opt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 6px 12px; }
+.cfg .opt.trei { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cfg #paint { padding: 0; }
 .cfg .why { padding: 0 6px 12px; font-size: 14.5px; line-height: 1.45; color: var(--soft); }
 .cfg .why p { margin: 0 0 6px; }
 .cfg .why b { color: var(--sun); font-weight: 600; }
-.cfg .opt button { font-size: 14px; padding: 0 13px; }
-.cfg .opt .c { display: flex; align-items: center; gap: 8px; padding-left: 8px; }
-.cfg .c i { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #fff6; }
+.cfg .opt button { position: relative; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 24px 8px 12px; font-size: 14.5px; line-height: 1.2; text-align: left; background: var(--deep); border-color: var(--line-2); }
+.cfg .opt button:hover { background: var(--field); border-color: var(--edge); }
+.cfg .opt button[aria-pressed=true] { background: var(--field); border-color: var(--sun); box-shadow: inset 0 0 0 1px var(--sun); font-weight: 600; }
+.cfg .opt button[aria-pressed=true]::after { content: ""; position: absolute; right: 9px; top: 9px; width: 5px; height: 10px; border: solid var(--sun); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.cfg .opt.trei button { padding: 8px 20px 8px 10px; font-size: 14px; }
+.cfg .c i { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line-2); flex: none; }
+.cfg.ocupat #list, .cfg.ocupat #paint, .cfg.ocupat .row { opacity: .6; cursor: progress; }
+.cfg.ocupat :is(#list, #paint, .row) button { cursor: progress; }
+.cfg :is(#list, #paint, .row) { transition: opacity .2s; }
 .cfg .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cfg .nota { font-size: 13px; color: var(--soft); margin: 0; }
 @media (max-width: 860px) {
   .cfg { --nav: 73px; height: auto; min-height: 0; grid-template-columns: minmax(0, 1fr); }
   .cfg #stage { height: min(74vh, 600px); min-height: 480px; }
-  .cfg aside { padding: 18px 16px 28px; overflow: visible; }
+  .cfg aside { padding: 18px 16px 28px; overflow: visible; border-left: 0; border-top: 1px solid var(--line); }
   .cfg-head { left: 16px; right: 16px; top: 14px; }
-  .cfg #tools { left: 12px; right: 12px; bottom: 12px; gap: 6px; }
-  .cfg #tools button { padding: 0 13px; font-size: 15px; }
-  .cfg #tools label { order: -1; width: 100%; }
-  .cfg #tools input { flex: 1; }
-  .cfg #card { left: 16px; right: 16px; bottom: 72px; padding: 12px 14px; }
+  .cfg #tools { left: 12px; right: 12px; bottom: 12px; width: auto; }
+  .cfg #card { left: 12px; right: 12px; bottom: 92px; max-width: none; padding: 12px 14px; }
   .cfg #card p { font-size: 15px; line-height: 1.4; }
 }
 @media (prefers-reduced-motion: reduce) { .cfg *, .cfg *::before, .cfg *::after { animation: none !important; transition: none !important; } }
