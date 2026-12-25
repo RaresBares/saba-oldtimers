@@ -7,7 +7,7 @@ Texte stehen unten in T (ro/en). Nach Änderungen neu ausführen und die erzeugt
 import hashlib, html, json, os, re
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
-BASE = 'https://raresbares.github.io/saba-oldtimers/'  # bei eigener Domain hier anpassen
+BASE = 'https://sabaoldtimers.eu/'  # eigene Domain
 TEL, TEL_SHOW, MAIL = '+40771702956', '+40 771 702 956', 'sabaoldtimers@gmail.com'
 FB, IG = 'https://www.facebook.com/ROSAUTO/', 'https://www.instagram.com/saba_oldtimers'
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
